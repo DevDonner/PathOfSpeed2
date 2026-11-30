@@ -308,10 +308,18 @@ def test_exe_paths(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "executable", str(exe_dir / "PathOfSpeed2.exe"))
     monkeypatch.setattr(sys, "_MEIPASS", str(exe_dir / "_internal"), raising=False)
-    assert paths.app_dir() == exe_dir                                # settings live beside the exe
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    assert paths.app_dir() == exe_dir
     assert paths.data_dir() == exe_dir / "_internal" / "data"        # bundled copy
     (exe_dir / "data").mkdir()
     assert paths.data_dir() == exe_dir / "data"                      # editable copy beside the exe wins
+
+    # installed (no state/ beside the exe): settings in %APPDATA%, so they survive updates,
+    # whatever install folder the player picked
+    assert paths.state_dir() == tmp_path / "Roaming" / "PathOfSpeed2" and not paths.is_portable()
+    # portable ZIP (ships a state/ folder): settings stay beside the exe
+    (exe_dir / "state").mkdir()
+    assert paths.state_dir() == exe_dir / "state" and paths.is_portable()
 
 
 # --- tips toggle, dormant mode ------------------------------------------------------

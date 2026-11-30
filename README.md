@@ -29,19 +29,34 @@ You use it at your own risk, as with any third-party tool. It is not affiliated 
 
 ## Install and run
 
-### The easy way: PathOfSpeed2.exe (no Python needed)
+### The easy way: the installer (no Python needed)
 
 1. Go to [**Releases**](https://github.com/DevDonner/PathOfSpeed2/releases/latest) and download
-   `PathOfSpeed2-v…-windows.zip`.
-2. Unzip it anywhere, for example your Desktop or Documents.
-3. Double-click **`PathOfSpeed2.exe`**.
+   `PathOfSpeed2-v…-Setup.exe`.
+2. Run it. It suggests `%LOCALAPPDATA%\Programs\PathOfSpeed2` (no admin needed), but you can pick
+   any folder you like. Optionally tick *Create a desktop shortcut*.
+3. Start **PathOfSpeed2** from the Start Menu.
 
-The first time, Windows may show *"Windows protected your PC"*. That happens because the exe isn't
+The first time, Windows may show *"Windows protected your PC"*. That happens because the setup isn't
 code-signed (signing costs money every year), not because anything is wrong. Click **More info**,
-then **Run anyway**. The full source is in this repository if you'd like to check it or build the exe yourself.
+then **Run anyway**. The full source is in this repository if you'd like to check it or build it yourself.
 
-There's no installer. PathOfSpeed2 doesn't add itself to Windows startup, doesn't touch the
-registry, and keeps its settings in a `state` folder next to the exe. To uninstall, delete the folder.
+- **Updating:** when a new version is out, a bar at the bottom of *Settings > General* links to it.
+  Run the new Setup and it updates your existing install in place (close PathOfSpeed2 first, or
+  let the setup close it). Your settings and layout are kept.
+- **Settings** live in `%APPDATA%\PathOfSpeed2`, separate from the program, so updates and
+  reinstalls don't touch them.
+- **Uninstalling:** *Windows Settings > Apps > Installed apps > PathOfSpeed2 > Uninstall*. It asks
+  whether to delete your settings too.
+- **Never added to Windows startup.** The only registry entry is the standard uninstall entry that
+  makes it appear in *Installed apps*, under your user account.
+
+### Portable: the ZIP
+
+Prefer no installer? Download `PathOfSpeed2-v…-windows.zip`, unzip it anywhere and double-click
+**`PathOfSpeed2.exe`**. The portable copy keeps its settings in the `state` folder beside the exe and
+writes nothing anywhere else, registry included. To update, unzip the new version and copy your old
+`state` folder into it. To uninstall, delete the folder.
 
 ### With Python (run.bat or a terminal)
 
@@ -166,15 +181,17 @@ python tools/validate_guide.py
 |---|---|
 | Overlay doesn't show over the game | Set the game to Windowed Fullscreen |
 | Hotkeys do nothing in game | If you run the game as administrator, run PathOfSpeed2 as administrator too |
+| "PathOfSpeed2 is already running" | It's in the system tray (gold Q). Only one copy runs at a time |
 | "Couldn't find Client.txt" | Pick the file when asked, or use `--log` / `POE2_LOG` (see [Finding the game's log](#finding-the-games-log)) |
-| "Windows protected your PC" | The exe isn't code-signed. Click **More info**, then **Run anyway** |
+| "Windows protected your PC" | The setup and exe aren't code-signed. Click **More info**, then **Run anyway** |
 | Level shows `?` | Normal after a relog; it clears at your next level-up |
 | Boxes off-screen after a monitor change | *Settings > Layout > Snap all back together* |
 
 ## Privacy
 
 Everything stays on your PC. PathOfSpeed2 reads `Client.txt` and writes only its own settings
-and the list of popups you've seen, in `state/`.
+and the list of popups you've seen: in `%APPDATA%\PathOfSpeed2` when installed, or in the `state`
+folder of a portable copy or a source checkout.
 
 It makes one network request: at startup it asks GitHub's public API for the latest release
 (`api.github.com/repos/DevDonner/PathOfSpeed2/releases/latest`). That request carries nothing
@@ -193,11 +210,12 @@ python tools/logdump.py --replay  # print parsed log events, for exploring what 
 python -m overlay --screenshot out.png --demo move   # render the boxes to a PNG
 ```
 
-Building the exe and the release ZIP:
+Building the exe, the installer and the portable ZIP:
 
 ```
 pip install pyinstaller
-python packaging/build.py     # -> dist/PathOfSpeed2/PathOfSpeed2.exe and dist/PathOfSpeed2-v<version>-windows.zip
+winget install JRSoftware.InnoSetup     # for the installer (packaging/installer.iss)
+python packaging/build.py               # -> dist/PathOfSpeed2-v<version>-Setup.exe and -windows.zip
 ```
 
 The code is in `overlay/`:

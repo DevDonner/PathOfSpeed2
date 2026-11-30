@@ -70,6 +70,24 @@ user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
 user32.FindWindowW.restype = wintypes.HWND
 
 
+kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
+kernel32.CreateMutexW.restype = wintypes.HANDLE
+ERROR_ALREADY_EXISTS = 183
+APP_MUTEX = "PathOfSpeed2_SingleInstance"   # also named in packaging/installer.iss (AppMutex)
+
+
+def claim_single_instance(name: str = APP_MUTEX):
+    """Returns a handle to keep for the app's lifetime, or None if another copy runs."""
+    h = kernel32.CreateMutexW(None, False, name)
+    if h and ctypes.get_last_error() == ERROR_ALREADY_EXISTS:
+        kernel32.CloseHandle(h)
+        return None
+    return h
+
+
+kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+
+
 def game_running() -> bool:
     """True while a Path of Exile 2 window exists (also when minimised). A read-only lookup."""
     return bool(user32.FindWindowW(None, GAME_TITLE))

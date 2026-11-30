@@ -1,17 +1,20 @@
-"""Build PathOfSpeed2.exe and the release ZIP.
+"""Build PathOfSpeed2.exe, its installer and the portable ZIP.
 
     pip install -r requirements.txt pyinstaller
+    winget install JRSoftware.InnoSetup        (for the installer)
     python packaging/build.py
 
-Output: dist/PathOfSpeed2/ (PathOfSpeed2.exe + its files) and
-dist/PathOfSpeed2-v<version>-windows.zip, the file to attach to a GitHub release.
+Output, in dist/:
+  PathOfSpeed2/                          the program folder (PathOfSpeed2.exe + its files)
+  PathOfSpeed2-v<version>-Setup.exe      installer (skipped if Inno Setup 6 isn't installed)
+  PathOfSpeed2-v<version>-windows.zip    portable copy: settings in a state/ folder beside the exe
 
-The exe is a plain program: it installs nothing, adds nothing to Windows startup, and
-writes only its own settings into a state/ folder beside itself.
+Attach the Setup and the ZIP to the GitHub release. Neither adds anything to Windows startup.
 """
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -57,6 +60,24 @@ def version_file(ver: str) -> Path:
     return path
 
 
+PORTABLE_NOTE = (
+    "This folder holds PathOfSpeed2's settings for this portable copy.\r\n\r\n"
+    "Because this folder exists, PathOfSpeed2 keeps its settings here instead of in\r\n"
+    "%APPDATA%\\PathOfSpeed2. Delete the folder to use that location instead.\r\n"
+)
+
+
+def find_iscc() -> Path | None:
+    candidates = [Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Inno Setup 6" / "ISCC.exe",
+                  Path(os.environ.get("ProgramFiles(x86)", "")) / "Inno Setup 6" / "ISCC.exe",
+                  Path(os.environ.get("ProgramFiles", "")) / "Inno Setup 6" / "ISCC.exe"]
+    for p in candidates:
+        if p.is_file():
+            return p
+    found = shutil.which("ISCC")
+    return Path(found) if found else None
+
+
 def main() -> int:
     ver = version()
     shutil.rmtree(DIST / NAME, ignore_errors=True)
@@ -85,13 +106,26 @@ def main() -> int:
     for f in ("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"):
         shutil.copy2(ROOT / f, out / f)
 
+    shutil.rmtree(out / "state", ignore_errors=True)    # never ship anyone's settings
+
+    # Portable ZIP: ships an empty state/ folder, which makes that copy keep its settings beside itself.
     zip_path = DIST / f"{NAME}-v{ver}-windows.zip"
     zip_path.unlink(missing_ok=True)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in sorted(out.rglob("*")):
-            if f.is_file() and "state" not in f.relative_to(out).parts:
+            if f.is_file():
                 z.write(f, Path(NAME) / f.relative_to(out))
+        z.writestr(f"{NAME}/state/README.txt", PORTABLE_NOTE)
     print(f"\nbuilt {out / (NAME + '.exe')}\nzip   {zip_path} ({zip_path.stat().st_size / 1e6:.1f} MB)")
+
+    iscc = find_iscc()
+    if iscc is None:
+        print("Inno Setup 6 not found, so no installer was built (winget install JRSoftware.InnoSetup)")
+        return 0
+    subprocess.run([str(iscc), "/Q", f"/DAppVersion={ver}", f"/DSourceDir={out}", f"/DOutputDir={DIST}",
+                    str(PKG / "installer.iss")], check=True, cwd=PKG)
+    setup = DIST / f"{NAME}-v{ver}-Setup.exe"
+    print(f"setup {setup} ({setup.stat().st_size / 1e6:.1f} MB)")
     return 0
 
 

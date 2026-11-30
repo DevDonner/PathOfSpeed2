@@ -851,6 +851,12 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication(sys.argv[:1])
     app.setQuitOnLastWindowClosed(False)       # closing Settings must not quit
     app.setWindowIcon(tray_icon())
+    if sys.platform == "win32" and not args.screenshot:
+        from . import winapi
+        app._instance = winapi.claim_single_instance()
+        if app._instance is None:
+            show_error("PathOfSpeed2 is already running. Look for the gold Q icon in the system tray.")
+            return 0
     settings = Settings(args.settings)
     log = resolve_log(args.log, settings, ask=not args.screenshot)
     if log is None:
