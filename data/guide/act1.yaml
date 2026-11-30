@@ -1,0 +1,129 @@
+# Adapted from "PoE2 Leveling Campaign & Endgame Guide" by domistae
+# (https://github.com/domistae/poe2-leveling, MIT, Copyright (c) 2026 domistae) and the
+# Exile-UI act tracker by Lailloken (https://github.com/Lailloken/Exile-UI, MIT,
+# Copyright (c) 2022 Lailloken). See THIRD_PARTY_NOTICES.md.
+# Act 1 - Clearfell to Ogham. Zone ids are the lowercase area ids Client.txt logs
+# ("Generating level N area "G1_4"" -> g1_4).
+#
+# kind:   route    - main path step, in order
+#         reward   - permanent reward (resistance, spirit, life, skill points)
+#         nav      - how to find the way (visual cues, edges, roads)
+#         speed    - time-saving trick
+#         skip     - safe to skip on a speed run
+#         optional - side content worth it only if you need the item
+#         danger   - fights / mechanics that kill runs
+# conf / src: see data/sources.yaml
+
+act: 1
+zones:
+  - id: g1_1
+    name: The Riverbank
+    tips:
+      - {kind: route, text: "Talk to the Wounded Man, kill The Bloated Miller, then enter Clearfell Encampment behind the boss.", conf: verified, src: [D, E, M]}
+
+  - id: g1_town
+    name: Clearfell Encampment
+    tips:
+      - {kind: route, text: "First visit: Renly gives a skill gem, then head out to Clearfell.", conf: verified, src: [D, E]}
+      - {kind: route, text: "After The Rust King: Renly gives the Runed Spikes, then waypoint to The Grelwood.", conf: verified, src: [D, E]}
+      - {kind: route, text: "After the Cemetery: talk to Una, then The Hooded One (Identify is now available).", conf: verified, src: [D, E]}
+      - {kind: route, text: "After Freythorn: Finn offers an elemental-resistance charm.", conf: verified, src: [D, E, M]}
+
+  - id: g1_2
+    name: Clearfell
+    tips:
+      - {kind: reward, text: "Kill Beira of the Rotten Pack: permanent +10% Cold Resistance.", conf: verified, src: [D, M, C]}
+      - {kind: optional, text: "Mud Burrow / The Devourer drops a Lv2 uncut skill gem, and Renly then gives a support gem. Maxroll recommends it for league start; speed routes often skip it.", conf: disputed, src: [D, E, M]}
+      - {kind: speed, text: "Do the worm (Mud Burrow) first, before Beira. Follow the tracks on the ground to find the burrow.", conf: yours, src: []}
+      - {kind: nav, text: "A waypoint sits right next to the Mud Burrow; the bridge onward leads to The Grelwood.", conf: single, src: [D]}
+      - {kind: optional, text: "Mysterious Campsite (checkpoint) has an Abandoned Stash with a skill gem.", conf: verified, src: [D, E]}
+
+  - id: g1_3
+    name: Mud Burrow
+    tips:
+      - {kind: optional, text: "The Devourer: Lv2 uncut skill gem. Turn in to Renly for a support gem.", conf: verified, src: [D, E, M]}
+
+  - id: g1_4
+    name: The Grelwood
+    tips:
+      - {kind: nav, text: "Glowing roots lead toward the waypoint / Tree of Souls.", conf: verified, src: [D, E]}
+      - {kind: nav, text: "Mushrooms mark the way to The Grim Tangle: grab its waypoint and come back.", conf: verified, src: [D, E]}
+      - {kind: nav, text: "Follow the river upstream to reach The Red Vale.", conf: verified, src: [D, E]}
+      - {kind: skip, text: "Gerung, the Brambleghast: optional Lv2 skill gem. Skip unless you need the gem.", conf: verified, src: [D, E, M]}
+      - {kind: optional, text: "Areagne's hut: free flask upgrades from the cauldron + support gem. Areagne is a hard early fight.", conf: verified, src: [D, E, M]}
+      - {kind: route, text: "Second visit (with Runed Spikes): break the 3 Runic Seals, portal to town, talk to Una.", conf: verified, src: [D, E]}
+
+  - id: g1_5
+    name: The Red Vale
+    tips:
+      - {kind: route, text: "Clear the 3 Obelisks of Rust. The Rust King spawns at the last one. Then portal to town.", conf: verified, src: [D, E, M]}
+      - {kind: optional, text: "Weapon racks (Refined Arms) drop attack weapons. Domistae says a guaranteed 2nd-tier martial weapon.", conf: single, src: [D, E]}
+
+  - id: g1_6
+    name: The Grim Tangle
+    tips:
+      - {kind: optional, text: "Ervig, the Rotted Druid drops a support gem. Only kill him if he's on your path.", conf: verified, src: [D, E]}
+      - {kind: nav, text: "Mushroom clusters lead to the Druid; a trail of caskets leads to the Cemetery exit.", conf: single, src: [D]}
+
+  - id: g1_7
+    name: Cemetery of the Eternals
+    tips:
+      - {kind: route, text: "Get both Memorial Key Pieces: Draven (Mausoleum of the Praetor) and Asinia (Tomb of the Consort), any order. Then open the Memorial Gate by Lachlann.", conf: verified, src: [D, E, M]}
+      - {kind: speed, text: "Order: Maxroll says any order; Exile-UI does Asinia first; Domistae says Draven first then re-enter so Asinia's drops scale higher.", conf: disputed, src: [D, E, M]}
+      - {kind: speed, text: "As soon as the gate opens, Esc -> respawn at checkpoint to skip the walk.", conf: single, src: [E]}
+      - {kind: skip, text: "Speed runs (twinks) can leave Lachlann's ring and go straight to the Hunting Grounds.", conf: single, src: [E]}
+      - {kind: optional, text: "Ancient Ruins (checkpoint, map edge): sarcophagus with a ring.", conf: verified, src: [D, E, M]}
+
+  - id: g1_8
+    name: Mausoleum of the Praetor
+    tips:
+      - {kind: route, text: "Kill Draven for his Memorial Key Piece.", conf: verified, src: [D, E]}
+      - {kind: optional, text: "Forgotten Riches: lit pillar switch near a big sarcophagus opens a cache (support gem / gold).", conf: verified, src: [D, E]}
+
+  - id: g1_9
+    name: Tomb of the Consort
+    tips:
+      - {kind: route, text: "Kill Asinia for her Memorial Key Piece.", conf: verified, src: [D, E]}
+      - {kind: optional, text: "Haunted Treasure secret: support gem.", conf: verified, src: [D, E]}
+
+  - id: g1_11
+    name: Hunting Grounds
+    tips:
+      - {kind: reward, text: "Kill The Crowbell: +2 passive skill points (book).", conf: verified, src: [D, E, M]}
+      - {kind: route, text: "Both side tasks are along the zone edge: tag the Ogham Farmlands waypoint and kill The Crowbell, then follow the edge to Freythorn.", conf: verified, src: [D, E]}
+      - {kind: nav, text: "Blood trails from crows lead to The Crowbell; a signpost on the road points to Ogham Farmlands.", conf: single, src: [D]}
+      - {kind: danger, text: "Crowbell slams can one-shot; it flees at low life.", conf: single, src: [D]}
+
+  - id: g1_12
+    name: Freythorn
+    tips:
+      - {kind: reward, text: "Clear the 3 small Ritual Altars, then the big altar: The King in the Mists gives +30 Spirit.", conf: verified, src: [D, E, C]}
+      - {kind: nav, text: "Cleared rituals / smoke tendrils point to the next altar. No need to sweep the zone.", conf: verified, src: [D, E]}
+
+  - id: g1_13_1
+    name: Ogham Farmlands
+    tips:
+      - {kind: reward, text: "Una's Lute (house near a checkpoint; the road points to it). Return it to Una: +2 passive skill points.", conf: verified, src: [D, E, M]}
+      - {kind: optional, text: "Crop circle: rare dogs drop a skill gem.", conf: verified, src: [D, E]}
+      - {kind: nav, text: "Follow the road to Ogham Village.", conf: verified, src: [D, E]}
+
+  - id: g1_13_2
+    name: Ogham Village
+    tips:
+      - {kind: reward, text: "First character only: Smithing Tools in the workshop unlock the Salvage Bench. Skip on alts.", conf: verified, src: [D, E, M]}
+      - {kind: nav, text: "Follow the cobble road straight to the smithing house.", conf: verified, src: [D, E]}
+      - {kind: route, text: "Kill The Executioner (mostly north side), go upstairs, pull the lever, talk to Leitis.", conf: verified, src: [D, E]}
+
+  - id: g1_14
+    name: The Manor Ramparts
+    tips:
+      - {kind: nav, text: "Follow the inner edge to Ogham Manor.", conf: single, src: [E]}
+      - {kind: optional, text: "Gallows (outer edge): support gem.", conf: verified, src: [D, E]}
+
+  - id: g1_15
+    name: Ogham Manor
+    tips:
+      - {kind: reward, text: "Floor 1: kill Candlemass for +20 maximum Life.", conf: verified, src: [D, E, M]}
+      - {kind: route, text: "Floor 3: kill Geonor (act boss), then portal to town and talk to The Hooded One.", conf: verified, src: [D, E]}
+      - {kind: nav, text: "On each floor, head the opposite direction from the floor above.", conf: single, src: [D]}
+      - {kind: danger, text: "Aim for about level 14 before Geonor.", conf: single, src: [D]}

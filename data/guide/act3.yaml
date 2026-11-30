@@ -1,0 +1,122 @@
+# Adapted from "PoE2 Leveling Campaign & Endgame Guide" by domistae
+# (https://github.com/domistae/poe2-leveling, MIT, Copyright (c) 2026 domistae) and the
+# Exile-UI act tracker by Lailloken (https://github.com/Lailloken/Exile-UI, MIT,
+# Copyright (c) 2022 Lailloken). See THIRD_PARTY_NOTICES.md.
+# Act 3 - Sandswept Marsh to the Ziggurat. See act1.yaml for field meanings.
+# 0.5 reordered Act 3: Jungle Ruins -> Venom Crypts -> Infested Barrens -> Chimeral Wetlands;
+# Azak Bog is now a side zone off the Matlan Waterways (D, E, M agree).
+
+act: 3
+zones:
+  - id: g3_1
+    name: Sandswept Marsh
+    tips:
+      - {kind: optional, text: "Basket at the Orok/Azak campsite near the exit: Lesser Jeweller's Orb (Maxroll: highly recommended).", conf: verified, src: [D, E, M]}
+      - {kind: skip, text: "Rootdredge: optional skill gem.", conf: verified, src: [D, E]}
+
+  - id: g3_town
+    name: Ziggurat Encampment
+    tips:
+      - {kind: reward, text: "Give the Orok poison to Servi: PERMANENT buff choice, cannot be changed. Domistae lists +25% Stun Threshold / +30% Elemental Ailment Threshold / +25% Mana Regen.", conf: verified, src: [D, E, M]}
+      - {kind: speed, text: "Portal back from zones instead of walking: less town walking.", conf: single, src: [E]}
+
+  - id: g3_3
+    name: Jungle Ruins
+    tips:
+      - {kind: reward, text: "Kill Mighty Silverfist (center of zone): +2 passive skill points.", conf: verified, src: [D, E, M, C]}
+      - {kind: nav, text: "Talk to explorer camp NPCs: they reveal the next area on your minimap.", conf: verified, src: [D, E]}
+      - {kind: nav, text: "Follow the waterway edge for the waypoint; follow the snakes to the Venom Crypts.", conf: single, src: [E]}
+      - {kind: danger, text: "Silverfist: dodge his slam sideways, not backwards.", conf: single, src: [D]}
+      - {kind: route, text: "Later, with the Large Soul Core: use it on the Stone Altar here to raise the Matlan Waterways.", conf: verified, src: [D, E]}
+
+  - id: g3_4
+    name: The Venom Crypts
+    tips:
+      - {kind: route, text: "Follow the humanoid enemies to the corpse with the Orok poison, then use the arena exit back to the Jungle Ruins.", conf: verified, src: [D, E]}
+      - {kind: optional, text: "Sarcophagus / crypt event: support gem.", conf: verified, src: [D, E]}
+
+  - id: g3_2_1
+    name: Infested Barrens
+    tips:
+      - {kind: optional, text: "Troubled Camp (Sebastian) chest: rare boots.", conf: verified, src: [D, E, M]}
+      - {kind: nav, text: "Camp NPC can reveal the Chimeral Wetlands. Grab the waypoint, portal to town for Servi.", conf: single, src: [E]}
+
+  - id: g3_5
+    name: Chimeral Wetlands
+    tips:
+      - {kind: route, text: "Both tasks along the edge: tag the Temple of Chaos waypoint, kill Xyclucian, the Chimera for the Inscribed Ultimatum (2nd Ascendancy key). Enter Jiquani's Machinarium behind the boss.", conf: verified, src: [D, E, M]}
+      - {kind: optional, text: "Ravaged Camp: Lost Temple Logbook (reveals the Temple of Chaos) + rare armour.", conf: verified, src: [D, E]}
+
+  - id: g3_10_airlock
+    name: Temple of Chaos
+    tips:
+      - {kind: route, text: "Trial of Chaos with the Inscribed Ultimatum: 2nd Ascendancy. Build-dependent: can be done later.", conf: verified, src: [D, E, C]}
+      - {kind: speed, text: "Soul core trick: dodge roll during the placement animation to duplicate the core into all sockets.", conf: single, src: [D]}
+
+  - id: g3_6_1
+    name: Jiquani's Machinarium
+    tips:
+      - {kind: reward, text: "Use a Small Soul Core on Blackjaw's door (side edge): kill Blackjaw, use the Flame Core for +10% Fire Resistance.", conf: verified, src: [D, E, M, C]}
+      - {kind: nav, text: "Follow the red line to the locked exit to Jiquani's Sanctum.", conf: single, src: [E]}
+
+  - id: g3_6_2
+    name: Jiquani's Sanctum
+    tips:
+      - {kind: route, text: "Put 2 Medium Soul Cores in the 2 generators, checkpoint-travel to the start, activate the Large Soul Core, kill Zicoatl. Waypoint to the Jungle Ruins.", conf: verified, src: [D, E]}
+      - {kind: speed, text: "Resetting at the checkpoint repositions the soul cores.", conf: single, src: [M]}
+
+  - id: g3_2_2
+    name: The Matlan Waterways
+    tips:
+      - {kind: route, text: "Walk over the pressure pads; the last canal is pre-drained, so walk straight through (0.5).", conf: verified, src: [D, E]}
+      - {kind: nav, text: "Take the waypoint about 1/2 to 2/3 of the way through. Azak Bog is a side entrance off this zone.", conf: verified, src: [D, E, M]}
+      - {kind: optional, text: "Ravaged corpse at the Azak Bog entrance: Servi gives a rare belt.", conf: verified, src: [D, E]}
+
+  - id: g3_7
+    name: The Azak Bog
+    tips:
+      - {kind: reward, text: "Kill Ignagduk, the Bog Witch, use the Gemrot Skull: +30 Spirit and an uncut spirit gem.", conf: verified, src: [D, E, M, C]}
+      - {kind: nav, text: "The Flameskin ritual points toward her arena.", conf: single, src: [E]}
+      - {kind: optional, text: "Flameskin ritual (temporary fire res for the zone): only if your Fire Resistance is low.", conf: verified, src: [D, E, M]}
+
+  - id: g3_8
+    name: The Drowned City
+    tips:
+      - {kind: route, text: "Tag the Apex of Filth and The Molten Vault waypoints.", conf: verified, src: [D, E]}
+      - {kind: danger, text: "Teal drowning orbs cut vision and kill if you linger: keep moving.", conf: single, src: [D]}
+
+  - id: g3_9
+    name: The Molten Vault
+    tips:
+      - {kind: optional, text: "First character only: kill Mektul, return the Hammer to Oswald for the Reforging Bench. Skippable / can do later.", conf: verified, src: [D, E]}
+      - {kind: danger, text: "Mektul has a ~4 minute molten-flood timer: bring fire res.", conf: single, src: [D]}
+
+  - id: g3_11
+    name: Apex of Filth
+    tips:
+      - {kind: route, text: "Kill the Queen of Filth for the Temple Door Idol, portal to town, talk to Alva downstairs.", conf: verified, src: [D, E]}
+      - {kind: optional, text: "3 mushrooms to the cauldron (opposite the waypoint): quality flasks.", conf: verified, src: [D, E]}
+      - {kind: danger, text: "Stay close to the Queen: moving away triggers her rolling slam.", conf: single, src: [D]}
+
+  - id: g3_12
+    name: Temple of Kopec
+    tips:
+      - {kind: nav, text: "Each floor: the exit is in a corner. Check the far corner first.", conf: verified, src: [D, E]}
+      - {kind: speed, text: "After Ketzuli: portal out when Alva says \"wait\" to skip the lore.", conf: single, src: [E]}
+
+  - id: g3_14
+    name: Utzaal
+    tips:
+      - {kind: route, text: "Kill Vaal Goliaths (canister on the shoulder) for the Sacrificial Heart. Plan B: they also spawn in Aggorat.", conf: verified, src: [D, E, C]}
+      - {kind: nav, text: "To find Viper Napuatzi: follow the war-cry sound (E) / the paved road (D).", conf: verified, src: [D, E]}
+
+  - id: g3_16
+    name: Aggorat
+    tips:
+      - {kind: reward, text: "Use the Sacrificial Heart at the blood sacrifice altar (map edge): +2 passive skill points.", conf: verified, src: [D, E, C]}
+      - {kind: nav, text: "The Black Chambers entrance is on the edge of the zone.", conf: verified, src: [D, E]}
+
+  - id: g3_17
+    name: The Black Chambers
+    tips:
+      - {kind: route, text: "Find and kill Doryani (act boss). Portal to town, talk to Doryani -> travel to Kingsmarch.", conf: verified, src: [D, E]}

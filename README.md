@@ -1,0 +1,194 @@
+# PathOfSpeed2
+
+A campaign speedrun overlay for **Path of Exile 2**. While you play, it shows:
+
+- a **zone timer** and your **zone history** with split times
+- **speedrun tips for the zone you're in** (Acts 1-4): route, rewards, what to skip
+- a **clear-or-skip** call based on your level versus the area level
+- **popups** at key moments, such as "Level 28: go do your Ascendancy"
+
+![PathOfSpeed2 overlay](docs/screenshot.png)
+
+> **Status:** in testing. Acts 1-4 data is for patch 0.5.5. Path of Exile 2 1.0 (December 11, 2026)
+> may change zones and rewards; the data will be re-checked after it releases.
+
+## Is it allowed?
+
+PathOfSpeed2 works the same way as long-standing community tools such as Exile-UI and
+Awakened PoE Trade. It **only reads the game's log file** (`Client.txt`), which the game writes
+to disk for this kind of use. It never reads game memory, never modifies the game client, and
+never sends keys or clicks to the game. One action is one keypress, and it's always yours.
+
+You use it at your own risk, as with any third-party tool. It is not affiliated with Grinding Gear Games.
+
+## Requirements
+
+- Windows 10 or 11
+- [Python 3.10 or newer](https://www.python.org/downloads/) (tick "Add python.exe to PATH" when installing)
+- Path of Exile 2 set to **Windowed Fullscreen** or **Windowed**
+  (an overlay can't draw over exclusive fullscreen)
+
+## Install and run
+
+1. Download this repository: green **Code** button, then **Download ZIP**. Unzip it anywhere.
+2. Double-click **`run.bat`**. The first time, it installs what it needs (PySide6 and PyYAML).
+
+Or from a terminal:
+
+```
+git clone https://github.com/DevDonner/PathOfSpeed2.git
+cd PathOfSpeed2
+pip install -r requirements.txt
+python -m overlay
+```
+
+PathOfSpeed2 finds the game's log by itself (Steam libraries on any drive, or the standalone
+client). If it can't, point it at the file:
+
+```
+python -m overlay --log "D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt"
+```
+
+or set the `POE2_LOG` environment variable to that path.
+
+## Using it
+
+Start it before or after the game. It rebuilds your current session from the log, then follows along live.
+A gold **Q** icon sits in the system tray: double-click it for settings, right-click for the menu.
+
+| Keys | Action |
+|---|---|
+| Alt + mouse wheel | Scroll the zone history (wheel down = older zones). Only while PoE2 is the active window |
+| Ctrl+Alt+S | Settings |
+| Ctrl+Alt+M | Move mode: drag boxes, press again to lock (positions are saved) |
+| Ctrl+Alt+G | Show or hide the placement grid (turns on move mode) |
+| Ctrl+Alt+T | Show or hide the current zone's tips |
+| Ctrl+Alt+O | Hide or show the whole overlay |
+| Ctrl+Alt+Q | Quit |
+
+The overlay is click-through: your mouse goes straight to the game except in move mode.
+
+### The boxes
+
+There are five separate boxes: zone timer, zone tips, zone history, clear-or-skip and popups.
+
+- **Placing them:** in move mode, drag a box to place it anywhere.
+  - Hold **Shift** while dragging to snap it to the grid and to other boxes' edges.
+  - **Ctrl+drag** moves every box joined to the one you grab.
+  - Boxes that snap together stay joined: when the tips box grows, the box under it moves down.
+  - *Settings > Layout > Snap all back together* restores the default layout.
+- **Styling them:** each box has its own settings tab for show/hide, width, text size,
+  background colour and opacity, and border.
+- **Tips:** they collapse 45 seconds after you enter a zone. You can turn that off to keep
+  them open, and filter which kinds of tip you see.
+
+### Zone timer and history
+
+A new row starts each time you enter a zone. Dying or reloading a checkpoint in the same instance
+continues the same row and counts the death (shown as `x2`). Towns and hideouts are grey.
+*Settings > History* can reset the history.
+
+### Clear or skip
+
+You get full experience while your level is within **3 + (your level ÷ 16)** levels of the area
+level, above or below (the division is rounded down). Outside that range experience drops sharply.
+The box shows that range and gives one of two calls:
+
+- **CLEAR:** you're in the range. Kill the packs on your route, blue (magic) packs first.
+- **SKIP:** you're over-levelled, or far under-levelled. Run to the objectives.
+
+This is the long-standing Path of Exile formula. Community guides say PoE2 uses it too, but GGG
+hasn't confirmed it officially. You can widen or narrow the range in settings.
+
+### Character level after a relog
+
+The log never says which character you logged in with. After a relog the level shows as `23?`,
+and level-based popups wait until your next level-up confirms it.
+
+## The guide data
+
+Tips live in `data/guide/act1.yaml` to `act4.yaml` (164 tips across 47 zones) and popups in
+`data/popups.yaml`. Every tip records its sources and a confidence level:
+
+| Marker | Meaning |
+|---|---|
+| *(none)* | verified: two or more independent sources agree |
+| `(1 src)` | only one source says it: plausible, unconfirmed |
+| `(disputed)` | sources disagree; the tip says how |
+| `(yours)` | a tip you added yourself |
+
+How the data was checked: [`research/VERIFICATION.md`](research/VERIFICATION.md).
+
+### Add your own tips
+
+Add a line under the zone in `data/guide/actN.yaml`:
+
+```yaml
+- {kind: speed, text: "Do the worm first, follow the tracks on the ground", conf: yours, src: []}
+```
+
+`kind` is one of `route`, `reward`, `speed`, `nav`, `skip`, `optional` or `danger`. Then check the file:
+
+```
+python tools/validate_guide.py
+```
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Overlay doesn't show over the game | Set the game to Windowed Fullscreen |
+| Hotkeys do nothing in game | If you run the game as administrator, run PathOfSpeed2 as administrator too |
+| "Couldn't find Client.txt" | Use `--log` or `POE2_LOG` (see [Install and run](#install-and-run)) |
+| Level shows `?` | Normal after a relog; it clears at your next level-up |
+| Boxes off-screen after a monitor change | *Settings > Layout > Snap all back together* |
+
+## Privacy
+
+Everything stays on your PC. PathOfSpeed2 makes no network connections. It reads `Client.txt`
+and writes only its own settings and the list of popups you've seen, in `state/`.
+
+## For developers
+
+```
+pip install -r requirements.txt
+python -m pytest tests            # logic + headless UI tests (Qt offscreen)
+python tools/validate_guide.py    # guide data vs. game zone IDs and your log
+python tools/logdump.py --replay  # print parsed log events, for exploring what the log contains
+python -m overlay --screenshot out.png --demo move   # render the boxes to a PNG
+```
+
+The code is in `overlay/`:
+
+| File | What it does |
+|---|---|
+| `logparse.py` | Parses the log and finds `Client.txt` |
+| `state.py` | Tracks zones, timers, level and deaths |
+| `guide.py` | Loads tips and decides which popups fire |
+| `xp.py` | Makes the clear-or-skip call |
+| `layout.py` | Snapping and grid maths |
+| `app.py` | The boxes |
+| `settings_ui.py` | The settings window |
+| `winapi.py` | Hotkey hooks; they only observe input |
+
+## Credits
+
+The guide data is built on the work of these authors:
+
+- **[domistae](https://github.com/domistae)**: the
+  [PoE2 Leveling Campaign & Endgame Guide](https://github.com/domistae/poe2-leveling)
+  ([live site](https://domistae.github.io/poe2-leveling/)). Most of the campaign steps, rewards and
+  speedrun tips were adapted from it. MIT License, Copyright (c) 2026 domistae.
+- **[Lailloken](https://github.com/Lailloken)**: [Exile-UI](https://github.com/Lailloken/Exile-UI).
+  Its PoE2 area ID list maps the game log to zone names, and its act-tracker guide was used to
+  cross-check the route. MIT License, Copyright (c) 2022 Lailloken.
+- Facts were also cross-checked against [Maxroll's league start leveling guide](https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide)
+  and [DevilCat's campaign walkthrough](https://devilcatpoe.com/en/starter/campaign-walkthrough).
+
+Full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). These authors are not
+affiliated with PathOfSpeed2 and do not endorse it.
+
+## License
+
+[MIT](LICENSE). Path of Exile and Path of Exile 2 are trademarks of Grinding Gear Games.
+PathOfSpeed2 is an unofficial fan project, not affiliated with or endorsed by Grinding Gear Games.

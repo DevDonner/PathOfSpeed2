@@ -1,0 +1,37 @@
+# Sources the guide data was built from. Tip `src` lists refer to these keys.
+# Checked 2026-11-30 against patch 0.5.5 (Forbidden Rites). 1.0 releases 2026-12-11:
+# re-check everything after that, especially zone order and rewards.
+#
+# Confidence levels used on every tip:
+#   verified  - two or more independent sources agree
+#   single    - only one source states it; plausible but unconfirmed
+#   disputed  - sources disagree; the tip text says how
+#   yours     - added by you (the player); not from a source
+
+D:
+  name: domistae PoE2 Codex leveling guide (0.5.5)
+  url: https://github.com/domistae/poe2-leveling
+  version: commit f682e2b9, 2026-11-08
+  license: MIT
+  notes: >
+    Most complete step list. Self-described as AI-assisted and community-verified;
+    states its speedrun tips "still need checking", so tips found only here are
+    marked single.
+E:
+  name: Exile-UI act tracker default guide (PoE2)
+  url: https://github.com/Lailloken/Exile-UI
+  version: data/english/[leveltracker] default guide 2.json, updated 2026-09-02 for 0.5.5
+  license: MIT
+  notes: Source of the zone IDs (areas 2.json). Route written for speed (twink / league-start variants).
+M:
+  name: Maxroll - Comprehensive League Start Leveling Guide (0.5.5)
+  url: https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide
+  version: updated 2026-09-08
+  notes: >
+    Thorough league-start route, not a pure speedrun. Only Acts 1 to mid-Act 3
+    were read verbatim; later sections were not used as evidence.
+C:
+  name: DevilCat 0.5 Full Campaign Walkthrough
+  url: https://devilcatpoe.com/en/starter/campaign-walkthrough
+  version: updated 2026-11-21, labelled 0.5, "draft translated from Chinese"
+  notes: Used only to confirm or contradict rewards.

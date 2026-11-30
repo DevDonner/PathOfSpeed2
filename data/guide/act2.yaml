@@ -1,0 +1,121 @@
+# Adapted from "PoE2 Leveling Campaign & Endgame Guide" by domistae
+# (https://github.com/domistae/poe2-leveling, MIT, Copyright (c) 2026 domistae) and the
+# Exile-UI act tracker by Lailloken (https://github.com/Lailloken/Exile-UI, MIT,
+# Copyright (c) 2022 Lailloken). See THIRD_PARTY_NOTICES.md.
+# Act 2 - Vastiri to the Dreadnought. See act1.yaml for field meanings.
+#
+# Route note: the speed route (D, E) does Mastodon Badlands / Bone Pits BEFORE Keth.
+# Maxroll's league-start route does Keth first. Both reach the same place.
+
+act: 2
+zones:
+  - id: g2_1
+    name: Vastiri Outskirts
+    tips:
+      - {kind: route, text: "Kill Rathbreaker, portal out, talk to Zarka (skill gem), enter The Ardura Caravan.", conf: verified, src: [D, E]}
+      - {kind: nav, text: "Follow the spear lines to the bone passage.", conf: single, src: [E]}
+
+  - id: g2_town
+    name: The Ardura Caravan
+    tips:
+      - {kind: route, text: "Talk to Sekhema Asala and use the Desert Map to travel. Most returns: portal here, talk to Zarka / Asala, travel on.", conf: verified, src: [D, E]}
+      - {kind: route, text: "After the Spires: give the Final Letter to Shambrin for +2 passive skill points.", conf: verified, src: [D, E, M, C]}
+
+  - id: g2_10_1
+    name: Mawdun Quarry
+    tips:
+      - {kind: optional, text: "Faridun War Cache (checkpoint, edge): Artificer's Orb.", conf: verified, src: [D, E]}
+
+  - id: g2_10_2
+    name: Mawdun Mine
+    tips:
+      - {kind: route, text: "Kill Rudja, free Risu from the cage, portal to town.", conf: verified, src: [D, E]}
+      - {kind: nav, text: "Follow the rail tracks; at intersections take the turnout that connects the rails.", conf: single, src: [D]}
+
+  - id: g2_2
+    name: Traitor's Passage
+    tips:
+      - {kind: nav, text: "One guaranteed fork: the branch strung with parchment leads to Balbala; the other branch is the exit.", conf: verified, src: [D, E]}
+      - {kind: skip, text: "Balbala gives the Djinn Barya for the 1st Ascendancy trial. Speed routes skip it and get a Barya from the Deshar vultures later instead (ascend late ~lv 28). Maxroll kills Balbala here.", conf: disputed, src: [D, E, M]}
+      - {kind: route, text: "You come back here later to sound the horn (don't enter; travel, then sound the horn from the caravan).", conf: verified, src: [D, E]}
+
+  - id: g2_3
+    name: The Halani Gates
+    tips:
+      - {kind: route, text: "Summon Asala to open the gates, fight Jamanra (first encounter), go down the stairs, portal to town.", conf: verified, src: [D, E]}
+      - {kind: speed, text: "If Asala lags behind, reset at the checkpoint and she snaps to you.", conf: single, src: [D]}
+      - {kind: optional, text: "Command tents before the gates: loot / attack weapon.", conf: verified, src: [D, E]}
+
+  - id: g2_13
+    name: Trial of the Sekhemas
+    tips:
+      - {kind: route, text: "1st Ascendancy. Needs a Djinn Barya (Balbala's, or the Deshar vultures' if ascending late).", conf: verified, src: [D, E, M]}
+      - {kind: speed, text: "Ascend late (~lv 28) with the Deshar Barya; pick that Barya manually on entry instead of the lower default one.", conf: single, src: [D]}
+      - {kind: speed, text: "Room preference: Ritual > Chalice > Hourglass > Gauntlet.", conf: single, src: [D]}
+      - {kind: danger, text: "Failing the first attempt is fine; equip relics to make it easier.", conf: single, src: [M]}
+
+  - id: g2_5_1
+    name: Mastodon Badlands
+    tips:
+      - {kind: speed, text: "Speed routes do this zone and The Bone Pits before Keth. Domistae says this makes Kabala drop a Lv7 gem; Maxroll puts the Lv7 gem on Zarka instead. Treat the gem claim as unconfirmed.", conf: disputed, src: [D, E, M]}
+      - {kind: nav, text: "Cracks in the ground lead to the Lightless Passage.", conf: verified, src: [D, E]}
+
+  - id: g2_5_2
+    name: The Bone Pits
+    tips:
+      - {kind: route, text: "Kill hyenas until the Sun Clan Relic drops, kill Ekbab (and Iktab) for the Mastodon Tusks, portal to town.", conf: verified, src: [D, E]}
+      - {kind: speed, text: "Tall hyenas (Goliaths) drop the relic more often.", conf: single, src: [D]}
+
+  - id: g2_4_1
+    name: Keth
+    tips:
+      - {kind: reward, text: "Kill snakes for the Kabala Clan Relic; they lead to Kabala, Constrictor Queen: +2 passive skill points.", conf: verified, src: [D, E, M]}
+      - {kind: optional, text: "Abandoned Prayer / shrine down the stairs: guaranteed magic amulet.", conf: verified, src: [D, E, M]}
+      - {kind: nav, text: "The Lost City entrance is at the far end of the zone.", conf: single, src: [E]}
+
+  - id: g2_4_2
+    name: The Lost City
+    tips:
+      - {kind: optional, text: "Golden Tomb: spirit gem. Ninth Treasure of Keth: jewel.", conf: verified, src: [D, E]}
+
+  - id: g2_4_3
+    name: Buried Shrines
+    tips:
+      - {kind: optional, text: "Elemental Offering: pick an element for a resistance ring (choose your weakest).", conf: verified, src: [D, E, M]}
+      - {kind: route, text: "Heart of Keth: kill Azarian, talk to the Water Goddess, ignite the Essence of Water, portal to town.", conf: verified, src: [D, E]}
+
+  - id: g2_6
+    name: Valley of the Titans
+    tips:
+      - {kind: reward, text: "Place both relics at the Relic Altar: +1 Charm slot plus a buff choice (changeable later).", conf: verified, src: [D, E, M]}
+      - {kind: nav, text: "3 canyons by the titan heads, each with a seal at the end. The altar and waypoint are off one canyon.", conf: verified, src: [D, E]}
+
+  - id: g2_7
+    name: The Titan Grotto
+    tips:
+      - {kind: route, text: "Kill Zalmarath, the Colossus for the Flame Ruby, portal to town.", conf: verified, src: [D, E]}
+
+  - id: g2_8
+    name: Deshar
+    tips:
+      - {kind: reward, text: "Loot the Fallen Dekhara for the Final Letter. Give it to Shambrin: +2 passive skill points.", conf: verified, src: [D, E, M, C]}
+      - {kind: speed, text: "Ascending late? Find the corpses and kill the vultures for the Djinn Barya.", conf: verified, src: [D, E]}
+
+  - id: g2_9_1
+    name: The Path of Mourning
+    tips:
+      - {kind: optional, text: "Hushed Urn / Shifting Vases: rares + support gem.", conf: verified, src: [D, E]}
+
+  - id: g2_9_2
+    name: The Spires of Deshar
+    tips:
+      - {kind: reward, text: "Sisters of Garukhan shrine: permanent +10% Lightning Resistance.", conf: verified, src: [D, M]}
+      - {kind: nav, text: "Tor Gul's arena is at the far end of the zone.", conf: single, src: [E]}
+      - {kind: danger, text: "Tor Gul is one of Act 2's hardest fights. Get the shrine first and cap Lightning Resistance.", conf: single, src: [D]}
+
+  - id: g2_12
+    name: The Dreadnought
+    tips:
+      - {kind: route, text: "Kill Jamanra, the Abomination, portal to town, talk to The Hooded One, then Asala -> Sandswept Marsh.", conf: verified, src: [D, E]}
+      - {kind: speed, text: "Under-levelled? Farm the blue packs at the final checkpoint by resetting to it.", conf: single, src: [M]}
+      - {kind: danger, text: "Aim for about level 29 for Jamanra and 30 entering Act 3.", conf: single, src: [D]}

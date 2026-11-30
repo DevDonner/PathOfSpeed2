@@ -1,0 +1,114 @@
+# Adapted from "PoE2 Leveling Campaign & Endgame Guide" by domistae
+# (https://github.com/domistae/poe2-leveling, MIT, Copyright (c) 2026 domistae) and the
+# Exile-UI act tracker by Lailloken (https://github.com/Lailloken/Exile-UI, MIT,
+# Copyright (c) 2022 Lailloken). See THIRD_PARTY_NOTICES.md.
+# Act 4 - Kingsmarch and the islands. See act1.yaml for field meanings.
+#
+# Route note: island order is flexible and the sources disagree on it (D starts at
+# Whakapanu, E at the Isle of Kin, Maxroll says most islands are any order). Matiki's
+# location and the weapon fragments are randomised each league: Kingsmarch dialogue says
+# where. Each island boss is a possible "free Matiki" step.
+
+act: 4
+zones:
+  - id: g4_town
+    name: Kingsmarch
+    tips:
+      - {kind: route, text: "Talk to Doryani / Alva for the charter, then Makoru on the ship to choose an island.", conf: verified, src: [D, E]}
+      - {kind: route, text: "After Captain Hartlin: Dannig gives the Verisium Spikes. After Omniphobia: Tujen gives +2 passive skill points.", conf: verified, src: [D, E]}
+      - {kind: route, text: "Plunder's Point (Farrow / Verisium Anvil) needs all 4 Torn Map pieces turned in. Domistae: required to unlock the anvil outside the Runes league; Exile-UI marks it optional on twink runs.", conf: disputed, src: [D, E]}
+
+  - id: g4_1_1
+    name: Isle of Kin
+    tips:
+      - {kind: route, text: "Torn map piece is on this island (E: in the boat; D: on a flayed sailor near the shore).", conf: verified, src: [D, E]}
+      - {kind: optional, text: "Primal Arena: Blind Beast drops a Greater Blank Rune.", conf: verified, src: [D, E, C]}
+      - {kind: optional, text: "Beast Pen: skill + support gems (Mimok the Enslaved).", conf: verified, src: [D, E]}
+
+  - id: g4_1_2
+    name: Volcanic Warrens
+    tips:
+      - {kind: optional, text: "Magma Twins (Volcanic Nest): the ring's element matches the twin killed LAST. Kill lightning first for a fire (Ruby) ring, fire first for a lightning (Topaz) ring.", conf: verified, src: [D, E, C]}
+      - {kind: nav, text: "Follow the lava upstream to Krutog, Lord of Kin.", conf: single, src: [E]}
+
+  - id: g4_2_1
+    name: Kedge Bay
+    tips:
+      - {kind: route, text: "Torn map piece: Smuggler's Stash / Dead Man's Chest.", conf: verified, src: [D, E]}
+
+  - id: g4_2_2
+    name: Journey's End
+    tips:
+      - {kind: route, text: "Waypoint, talk to Tujen, kill Captain Hartlin, portal to town for Dannig's spikes, come back, talk to Freya, kill Omniphobia.", conf: verified, src: [D, E]}
+
+  - id: g4_3_1
+    name: Whakapanu Island
+    tips:
+      - {kind: route, text: "Torn map piece on the Petrified Pirate (coast).", conf: verified, src: [D, E]}
+      - {kind: optional, text: "Great White One (Shark Pit, edge): Shark Fin. Give it to Kaimana in Ngakanu for a permanent blessing choice (cannot be changed).", conf: verified, src: [D, E]}
+
+  - id: g4_3_2
+    name: Singing Caverns
+    tips:
+      - {kind: nav, text: "Follow the singing voice to Diamora.", conf: single, src: [E]}
+      - {kind: optional, text: "Beckoning Clam: Humming Pearl. Give it to Rog in Kingsmarch for an all-resistance item.", conf: verified, src: [D, E]}
+
+  - id: g4_5_1
+    name: Abandoned Prison
+    tips:
+      - {kind: route, text: "Kill necromancers until the Chapel Key drops, open the chapel, use the statue (flask buff choice), enter Solitary Confinement.", conf: verified, src: [D, E]}
+
+  - id: g4_5_2
+    name: Solitary Confinement
+    tips:
+      - {kind: route, text: "Go to the end of the zone and kill The Prisoner.", conf: verified, src: [D, E]}
+
+  - id: g4_7
+    name: Shrike Island
+    tips:
+      - {kind: route, text: "Torn map piece in the corpse nest; kill the Scourge of the Skies at the end of the zone.", conf: verified, src: [D, E]}
+
+  - id: g4_13
+    name: Plunder's Point
+    tips:
+      - {kind: route, text: "Clear the expedition, go to the Deserted Post, summon Farrow (Runeseeker quest).", conf: verified, src: [D, E]}
+
+  - id: g4_4_1
+    name: Eye of Hinekora
+    tips:
+      - {kind: route, text: "Talk to Matiki at the well, click the well, survive the 3 tests.", conf: verified, src: [D, E]}
+      - {kind: optional, text: "Hidden chest behind the waterfall (between tests 2 and 3): spirit gem.", conf: verified, src: [D, E]}
+      - {kind: reward, text: "Pay respects at the Silent Hall altar: +5% maximum Mana.", conf: verified, src: [D, C]}
+
+  - id: g4_4_2
+    name: Halls of the Dead
+    tips:
+      - {kind: route, text: "Complete the 3 tests for tattoos, turn them in at the totems, kill Yama the White.", conf: verified, src: [D, E]}
+      - {kind: reward, text: "Tattoo choice: +5% Fire/Cold/Lightning Resistance (most builds) or +5 Str/Dex/Int.", conf: verified, src: [D, C]}
+
+  - id: g4_4_3
+    name: Trial of the Ancestors
+    tips:
+      - {kind: reward, text: "Talk to Navali / Hinekora. Domistae says +2 passive skill points here; DevilCat lists only the tattoo.", conf: disputed, src: [D, E, C]}
+
+  - id: g4_8b
+    name: Arastas
+    tips:
+      - {kind: route, text: "Follow Missionary Lorandis, destroy the shield, kill Torvian, enter The Excavation.", conf: verified, src: [D, E]}
+      - {kind: optional, text: "Bells: Evening (cliff side) = 3 Exalted Orbs, Morning (opposite side) = 3 Regal Orbs.", conf: verified, src: [D, E]}
+
+  - id: g4_10
+    name: The Excavation
+    tips:
+      - {kind: route, text: "Kill Benedictus, enter the site for the cutscene.", conf: verified, src: [D, E]}
+      - {kind: speed, text: "When the quest says \"speak to the Hooded One\": Esc -> respawn instead of walking.", conf: single, src: [E]}
+
+  - id: g4_11_1b
+    name: Ngakanu
+    tips:
+      - {kind: route, text: "Reach the Heart of the Tribe.", conf: verified, src: [D, E]}
+
+  - id: g4_11_2
+    name: Heart of the Tribe
+    tips:
+      - {kind: route, text: "Kill Tavakai (final Act 4 boss), talk to him, portal to Kingsmarch, talk to The Hooded One to unlock the Interludes.", conf: verified, src: [D, E]}

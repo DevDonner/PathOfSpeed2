@@ -1,0 +1,9 @@
+# your own settings, seen-popup list and log dumps (may contain character names)
+state/
+dumps/
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/

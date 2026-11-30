@@ -1,0 +1,232 @@
+"""UI behaviour tests: the real overlay windows, driven headless (QT_QPA_PLATFORM=offscreen).
+
+These cover the things a player does: hotkeys, scrolling, settings, dragging.
+"""
+
+import ctypes
+import sys
+from datetime import datetime, timedelta
+
+import pytest
+from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtGui import QWheelEvent
+from PySide6.QtWidgets import QApplication, QScrollArea, QSpinBox
+
+from overlay.app import Controller
+from overlay.guide import Guide, SeenStore
+from overlay.settings import Settings
+from overlay.settings_ui import SettingsWindow
+from overlay.state import GameState
+
+app = QApplication.instance() or QApplication([])
+
+
+def L(t, msg, tag="[DEBUG Client 1]"):
+    return f"2026/11/30 {t} 1 a {tag} {msg}"
+
+
+def enter(t, zid, seed, lvl, name):
+    return [L(t, f'Generating level {lvl} area "{zid}" with seed {seed}'),
+            L(t, f"[SCENE] Set Source [{name}]", "[INFO Client 1]")]
+
+
+@pytest.fixture
+def ctl(tmp_path):
+    c = Controller(Guide(), GameState(), SeenStore(tmp_path / "seen.json"), Settings(tmp_path / "settings.json"))
+    # g1_2 (Clearfell) has several tips; level 3 character
+    for raw in enter("07:00:00", "G1_1", "1", 1, "The Riverbank") + enter("07:05:00", "G1_2", "2", 3, "Clearfell"):
+        c.on_line(raw)
+    c.on_line(L("07:06:00", ": Tester (Warrior) is now level 3", "[INFO Client 1]"))
+    c.live = True
+    c.tips_shown_at = datetime.now()
+    c.render_all()
+    c.update_visibility()
+    app.processEvents()
+    yield c
+    for p in c.p.values():
+        p.close()
+    c.grid.close()
+
+
+def press(c, name):
+    c.on_hotkey(name)
+    app.processEvents()
+
+
+# --- Ctrl+Alt+T --------------------------------------------------------------------
+
+def test_tips_toggle_resizes_every_press(ctl):
+    tips = ctl.p["tips"]
+    expanded_h = tips.height()
+    assert ctl.tips_expanded and "tips hidden" not in ctl.tips_label.text()
+    for i in range(6):                               # the bug: worked once, then lagged a press behind
+        press(ctl, "tips")
+        if i % 2 == 0:
+            assert not ctl.tips_expanded and "tips hidden" in ctl.tips_label.text()
+            assert tips.height() < expanded_h, f"press {i + 1}: box didn't shrink"
+        else:
+            assert ctl.tips_expanded
+            assert tips.height() == expanded_h, f"press {i + 1}: box didn't grow back"
+        # the box is exactly as tall as its content needs: nothing clipped
+        assert tips.height() >= tips.layout().totalHeightForWidth(tips.width())
+
+
+def test_box_under_tips_follows_resize(ctl):
+    tips, level = ctl.p["tips"], ctl.p["level"]
+    level.move(tips.x(), tips.y() + tips.height() + ctl.s["gap"])       # join level under tips
+    press(ctl, "tips")
+    assert level.y() == tips.y() + tips.height() + ctl.s["gap"]
+    press(ctl, "tips")
+    assert level.y() == tips.y() + tips.height() + ctl.s["gap"]
+
+
+def test_hotkey_hook_fires_every_press(monkeypatch):
+    if sys.platform != "win32":
+        pytest.skip("Windows hooks")
+    from overlay import winapi
+    fired = []
+    hooks = winapi.Hooks(on_hotkey=fired.append, on_scroll=lambda d: None,
+                         hotkeys={0x54: "tips"}, scroll_enabled=lambda: True)
+    held = {winapi.VK_CONTROL: True, winapi.VK_MENU: True}
+    monkeypatch.setattr(winapi, "_down", lambda vk: held.get(vk, False))
+    kb = winapi.KBDLLHOOKSTRUCT(vkCode=0x54)
+    for _ in range(5):
+        assert hooks._keyboard(0, winapi.WM_SYSKEYDOWN, ctypes.addressof(kb)) == 1   # swallowed
+    assert fired == ["tips"] * 5
+    held.clear()                                     # plain T: goes to the game, no hotkey
+    hooks._keyboard(0, winapi.WM_KEYDOWN, ctypes.addressof(kb))
+    assert fired == ["tips"] * 5
+
+
+# --- tips never disappear ---------------------------------------------------------
+
+def test_tips_auto_collapse_setting(ctl):
+    ctl.tips_shown_at = datetime.now() - timedelta(seconds=999)
+    ctl.s["tips_auto_collapse"] = False
+    ctl.refresh_clock()
+    assert ctl.tips_expanded, "tips collapsed although auto-collapse is off"
+    ctl.s["tips_auto_collapse"] = True
+    ctl.refresh_clock()
+    assert not ctl.tips_expanded
+
+
+# --- Alt+scroll ---------------------------------------------------------------------
+
+def test_scroll_direction(ctl):
+    for i in range(15):
+        ctl.on_line(enter(f"07:{10 + i}:00", f"G1_{3 + i % 2}", str(100 + i), 5, "Zone")[0])
+    ctl.s["history_rows"] = 10
+    ctl.on_scroll(-120)                              # wheel down = older = further down the list
+    assert ctl.history_offset == 1
+    ctl.on_scroll(+120)
+    assert ctl.history_offset == 0
+    ctl.on_scroll(+120)                              # can't go above the newest
+    assert ctl.history_offset == 0
+    ctl.s["invert_scroll"] = True
+    ctl.on_scroll(+120)
+    assert ctl.history_offset == 1
+    for _ in range(50):
+        ctl.on_scroll(+120)
+    assert ctl.history_offset == len(ctl.state.visits) - 10
+
+
+# --- per-box settings ---------------------------------------------------------------
+
+def test_box_defaults_match_previous_look(ctl):
+    css = ctl.p["tips"].card.styleSheet()
+    assert "rgba(12, 12, 16, 200)" in css and "font-size: 10.0pt" in css
+    assert "rgba(60, 40, 10, 200)" in ctl.p["popup"].card.styleSheet()
+
+
+def test_box_settings_are_independent(ctl):
+    b = ctl.s.box("tips")
+    b.update(bg="#40485a", bg_alpha=235, font=140, border=False)
+    old_h = ctl.p["tips"].height()
+    ctl.settings_changed()
+    app.processEvents()
+    css = ctl.p["tips"].card.styleSheet()
+    assert "rgba(64, 72, 90, 235)" in css and "font-size: 14.0pt" in css and "border: none" in css
+    assert ctl.p["tips"].height() > old_h, "bigger text should make the tips box taller"
+    hcss = ctl.p["header"].card.styleSheet()
+    assert "rgba(12, 12, 16, 200)" in hcss and "font-size: 10.0pt" in hcss
+
+
+def test_box_width_and_hide(ctl):
+    ctl.s.box("history")["width"] = 350
+    ctl.s.box("level")["show"] = False
+    ctl.settings_changed()
+    assert ctl.p["history"].width() == 350
+    assert not ctl.p["level"].isVisible()
+
+
+def test_level_box_text(ctl):
+    assert "Level: <b>3</b>" in ctl.lvl_label.text()
+    assert "Area: <b>3</b>" in ctl.lvl_label.text()
+
+
+# --- settings window ----------------------------------------------------------------
+
+def test_settings_window_has_no_scrolling_and_ignores_wheel(ctl):
+    ctl.open_settings()
+    w = ctl.settings_window
+    assert not w.findChildren(QScrollArea)
+    assert w.sizeHint().height() < 900, "should fit on screen without scrolling"
+    assert not w.tabs.usesScrollButtons() and w.tabs.count() == 7      # every tab visible, no arrows
+    assert w.tabs.tabBar().sizeHint().width() <= w.sizeHint().width()
+    spin = w.findChildren(QSpinBox)[0]
+    before = spin.value()
+    ev = QWheelEvent(QPointF(5, 5), QPointF(5, 5), QPoint(0, 0), QPoint(0, -120),
+                     Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False)
+    QApplication.sendEvent(spin, ev)
+    assert spin.value() == before
+    w.close()
+
+
+def test_settings_window_changes_apply(ctl):
+    ctl.open_settings()
+    w = ctl.settings_window
+    w._set(["boxes", "tips", "font"], 150)
+    assert "font-size: 15.0pt" in ctl.p["tips"].card.styleSheet()
+    assert Settings(ctl.s.path).box("tips")["font"] == 150       # saved
+    w.close()
+
+
+def test_reset_history_button(ctl):
+    assert len(ctl.state.visits) == 2
+    ctl.reset_history()
+    assert len(ctl.state.visits) == 1 and ctl.s["history_since"]
+
+
+# --- dragging, grid -----------------------------------------------------------------
+
+def test_drag_free_vs_shift_snap(ctl):
+    ctl.set_move_mode(True)
+    screen = (0, 0, 2560, 1440)
+    ctl.s["grid_size"], ctl.s["grid_snap"] = 40, "edges"
+    tl, size = QPoint(1013, 507), (300, 100)
+    assert ctl.drag_target(tl, size, set(ctl.p), False, screen) == (1013, 507)       # no Shift: free
+    assert ctl.drag_target(tl, size, set(ctl.p), True, screen) == (1020, 500)        # right edge 1320, bottom 600 on lines
+    ctl.s["grid_snap"] = "center"
+    x, y = ctl.drag_target(tl, size, set(ctl.p), True, screen)
+    assert (x + 150) % 40 == 0 and (y + 50) % 40 == 0
+    ctl.set_move_mode(False)
+
+
+def test_grid_hotkey(ctl):
+    assert not ctl.grid.isVisible()
+    press(ctl, "grid")
+    assert ctl.move_mode and ctl.grid.isVisible() and ctl.s["grid_show"]
+    press(ctl, "grid")
+    assert not ctl.grid.isVisible()
+    press(ctl, "move")
+    assert not ctl.move_mode
+
+
+def test_settings_grid_mode_dropdown(ctl):
+    ctl.open_settings()
+    w = ctl.settings_window
+    w.grid_mode.setCurrentIndex(1)
+    assert ctl.s["grid_snap"] == "center"
+    w.grid_mode.setCurrentIndex(2)
+    assert ctl.s["grid_snap"] == "off"
+    w.close()

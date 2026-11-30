@@ -1,0 +1,103 @@
+=========== ACT 1
+* kill the_bloated_miller | enter [g1_town] clearfell encampment
+* info: optional rewards <exa> <skill> <rune> <jeweller> | (hint)_ - (quest:optionals) setting turns them on/off | (hint)_ - 0.5.5_event_may_have_diff_league_rewards | how to: use world-map for guidance | <quest_2> renly: <skill> || enter [g1_2] clearfell
+* optional: <skill> in <checkpoint> mysterious_camp | optional: <skill2> arena:devourer in [g1_3] mud burrow | (hint)__ <support2> from <quest_2> renly (reward) | kill <checkpoint> beira || enter [g1_4] the grelwood
+* optional: ward rune: league || <skill> arena:bramble | optional: flasks + <support> <witch> in <checkpoint> hut | follow_2: glow-roots to get <waypoint> , | (hint)_ mushrooms to <in-out2> areaidg1_6: <waypoint> ;; the grim tangle | follow river upstream: [g1_5] the red vale
+* optional: atk weapons in refined_arms | clear (quest:3_obelisks) for (quest:3_runes) | <portal> to [g1_town] clearfell encampment
+* leaguestart: optional: check vendors | <quest_2> renly: (quest:runed_spikes) | <waypoint> to [g1_4] the grelwood
+* break the 3_runic_seals | <portal> to [g1_town] clearfell encampment
+* <quest_2> una | <waypoint> to [g1_6] the grim tangle
+* optional: <skill2> league || <support> arena:rotten_druid | reach [g1_7] cemetery of the eternals
+* activate the <waypoint> and <checkpoint> | optional: <ring> in <checkpoint> ancient_ruin (edge) | enter [g1_9] tomb of the consort
+* optional: <artificer> league | optional: <support> <knight> in <checkpoint> treasure | kill <checkpoint> asinia (quest:(key_piece)) | enter [g1_7] cemetery of the eternals
+* optional: <ring> in <checkpoint> ancient_ruin (edge) | enter [g1_8] mausoleum of the praetor
+* optional: <regal> league || <support> in forg._riches | kill <checkpoint> draven (quest:(key_piece)) | enter [g1_7] cemetery of the eternals
+* <checkpoint> -travel to <waypoint>, open gate | (hint)__ when it opens, esc:_respawn | leaguestart: kill lachlann (quest:(ring)) | leaguestart: <portal> [g1_town] clearfell encampment | twinkrun: kill lachlann || leave (quest:ring) | twinkrun: enter [g1_11] hunting grounds
+* {league-start,yes} <quest_2> una: (quest:hooded_one) | leaguestart: optional: check vendors | <waypoint> to [g1_11] hunting grounds
+* optional: <exa> league || <support> <dryad> || <skill2> ritual | 2_tasks along the edge: | (hint)_ - <in-out2> areaidg1_13_1: <waypoint> ;; ogham farmlands | (hint)_ - kill <checkpoint> crowbell (quest:(book)) | follow edge: [g1_12] freythorn
+* <waypoint> to [g1_13_1] ogham farmlands
+* road points to <checkpoint> home (quest:(lute)) | (hint)__ then: follow one of the roads | optional: <skill> in <checkpoint> crop_circle | follow road: [g1_13_2] ogham village
+* <waypoint> to areaidg1_town <town2> ;; clearfell encampment
+* <quest_2> una: (quest:book) | leaguestart: optional: check vendors | <waypoint> to [g1_12] freythorn
+* optional: <support> league | find & clear 3 <checkpoint> rituals | (hint)__ cleared rituals point to next | clear <checkpoint> arena:boss_ritual (quest:(skull)) | leaguestart: <portal> to [g1_town] clearfell encampment | twinkrun: <waypoint> to [g1_13_2] ogham village
+* {league-start,yes} <quest_2> finn: ele-res_charm | optional: check vendors | <waypoint> to [g1_13_2] ogham village
+* leaguestart: follow road to <checkpoint> workshop | (hint)__ get (quest:tools) + <chest>: <artificer> + <b-rune> | twinkrun: optional: <b-rune> + <artificer>: follow road to  <checkpoint> shop | find & kill <checkpoint> the_executioner | leaguestart: <quest_2> leitis || <portal> [g1_town] clearfell encampment | twinkrun: <quest_2> leitis || enter [g1_14] manor ramparts
+* {league-start,yes} <quest_2> leitis: <skill> | <quest_2> renly: <rune> + (quest:bench) | optional: check vendors | <waypoint> to [g1_14] manor ramparts
+* optional: <skill2> league | optional: <support> in <checkpoint> gallows (outer edge) | follow inner edge: [g1_15] ogham manor
+* optional: alch orb: league | floor 1: kill <checkpoint> candlemass | floor 3: kill <checkpoint> geonor | leaguestart: enter [g1_town] clearfell encampment | twinkrun: <portal> [g1_town] clearfell encampment
+* leaguestart: optional: check vendors | twinkrun: <quest_2> leitis: <skill> | twinkrun: optional: <quest_2> renly: trade <b-rune> for <rune> | <quest_2> hooded one: [g2_1] vastiri outskirts
+=========== ACT 2
+* optional: <spirit2> league || <support2> in <checkpoint> raided_camp | kill <checkpoint> rathbreaker || <portal> out | (hint)__ follow spear-lines to bone passage | <quest_2> zarka: <skill> || enter [g2_town] the ardura caravan
+* <quest_2> hooded one | leaguestart: optional: check vendors | <quest_2> asala | desert_map: [g2_10_1] mawdun quarry
+* optional: <artificer> in <checkpoint> war_cache (edge) | reach [g2_10_2] mawdun mine
+* optional: <exa> league | go <0> / <1>: kill <checkpoint> rudja | <quest_2> risu || <portal> [g2_town] the ardura caravan
+* leaguestart: optional: check vendors | <quest_2> risu || <quest_2> asala | desert_map: [g2_2] traitor's passage
+* optional: <skill2> in <checkpoint> bell_chest | reach <checkpoint> intersection | (quest:ascend) early? follow parchment | (hint)__ then kill <checkpoint> balbala (quest:(trial_key)) | follow blank walls: [g2_3] the halani gates
+* optional: <gcp> league || <atk_weap> in <checkpoint> tent | kill jamanra || use <arena> stairs | find <checkpoint> || <portal> [g2_town] the ardura caravan
+* leaguestart: optional: check vendors | <quest_2> zarka: <skill> || <quest_2> asala | if you want to (quest:ascend) early: | (hint)__ desert_map: [g2_13] trial of the sekhemas | desert_map: [g2_5_1] mastodon badlands
+* optional: <jeweller> league || <support> in <checkpoint> fossil | optional: jawbone: abyss | <in-out2> lightless_passage: <waypoint> | (hint)__ follow cracks in ground | enter [g2_5_2] the bone pits
+* kill hyenas (quest:(relic)) | kill <checkpoint> ekbab (quest:(tusks)) | <portal> to [g2_town] the ardura caravan
+* <quest_2> zarka: <support> | leaguestart: optional: check vendors | desert_map: [g2_4_1] keth
+* optional: amulet: check 2 <arena> stairs | follow & kill serpents (quest:(relic)) | serpents lead to <checkpoint> arena:kabala (quest:(book)) | enter areaidg2_4_2 (far end of zone) ;; the lost city
+* optional: <spirit2> in <checkpoint> tomb || jewel from <scarab> | reach <checkpoint> [g2_4_3] buried shrines | (hint)_ - 1st corridor shows gen. direction | (hint)_ - find <checkpoint> v-shaped_bridge along edge
+* optional: resist <ring> + <rune> in <checkpoint> elem._offering | find <arena> heart_of_keth: kill azarian | <quest_2> halani: (quest:cinder) || <quest_2> halani: (quest:essence) | <portal> to [g2_town] the ardura caravan
+* <quest_2> zarka: <support> | leaguestart: optional: check vendors | desert_map: [g2_6] valley of the titans
+* optional: gnawed rib: abyss | traverse 3_canyons for 2_tasks | (hint)_ - (quest:seals) at the end of each_canyon | (hint)_ - find <waypoint> + use (quest:relics) in 1_canyon | enter [g2_7] the titan grotto
+* optional: <support> league || <rune> in <checkpoint> sword | kill zalmarath (quest:(ruby)) | <portal> to [g2_town] the ardura caravan
+* leaguestart: optional: check vendors | <quest_2> zarka: <support> + (quest:horn) || <quest_2> asala | desert_map: [g2_2] traitor's passage | <quest_2> sound_the_horn | <quest_2> asala || desert_map: [g2_8] deshar
+* optional: <artificer> in <checkpoint> side-path nearby | (quest:ascend) late?: find <checkpoint> corpses | (hint)__ then kill vultures (quest:(trial_key)) | find <quest_2> (quest:dekhara) for (quest:letter) | enter [g2_9_1] path of mourning
+* leaguestart: optional: dmg issues?: <waypoint> to town <town2> | (hint)__ (quest:book): give (quest:letter) to shambrin | optional: <support> + <items> in <checkpoint> hushed_urn | reach <checkpoint> [g2_9_2] the spires of deshar
+* find_2: sister_statue || arena:tor_gul | (hint)_ - <checkpoint> statue: g-pattern on map | (hint)_ - <checkpoint> arena:tor_gul: far end of zone | <portal> to [g2_town] the ardura caravan
+* (quest:book): give (quest:letter) to shambrin | leaguestart: optional: check vendors | (quest:ascend) late?: <quest_2> zarka || <quest_2> asala | (hint)__ desert_map: [g2_13] trial of the sekhemas | desert_map: [g2_12] the dreadnought
+* kill jamanra || <quest_2> asala | <portal> to [g2_town] the ardura caravan
+* leaguestart: optional: check vendors | go <7>: <quest_2> hooded one | (hint)_ - wait_for_quest: "talk to asala..." | (hint)_ - opt. walk skip: esc:_char_selection | <quest_2> asala: [g3_1] sandswept marsh
+=========== ACT 3
+* optional: <skill2> arena:rootdredge || <ring> in <checkpoint> tree | optional: <jeweller> in <checkpoint> azak_camp near exit | reach [g3_town] ziggurat encampment
+* leaguestart: <quest_2> oswald | leaguestart: optional: check vendors | enter [g3_3] jungle ruins
+* optional: <support2> league || <gloves>: <checkpoint> camp chest | follow waterway edge: get <waypoint> | follow snakes: get <checkpoint> near crypts | (quest:book): kill <checkpoint> silverfist (center) | enter [g3_4] venom crypts
+* optional: <skill> league || <support> in <checkpoint> crypt | optional: collarbone: abyss | follow humanoid_enemies | (hint)__ find <checkpoint> (quest:corpse) for (quest:venom) | use <arena> exit to [g3_3] jungle ruins
+* optional: <support2> league || <gloves>: <checkpoint> camp chest | enter areaidg3_2_1 nearby ;; infested barrens
+* optional: <boots>: <checkpoint> camp chest | reach [g3_5] chimeral wetlands | (hint)__ <checkpoint> camp npc  can reveal it
+* activate the <waypoint> | <portal> to [g3_town] ziggurat encampment | (hint)__ portal = less town walking
+* <quest_2> servi: perma_buff + <artificer> | (hint)__ cannot_be_changed_later | leaguestart: optional: check vendors | enter <portal> [g3_5] chimeral wetlands
+* optional: <helmet> + <quest_2> log in <checkpoint> camp | (hint)__ log reveals <arena> [g3_10_airlock] temple of chaos | 2_tasks along the edge: | (hint)_ - <in-out2> areaidg3_10_airlock: <waypoint> ;; temple of chaos | (hint)_ - kill <checkpoint> chimera (quest:(trial_key)) | enter [g3_6_1] jiquani's machinarium
+* optional: <artificer> league | get (quest:core) for altar || (quest:2_cores) for: | (hint)_ - <checkpoint> arena:blackjaw: room on side edge | (hint)_ - <checkpoint> locked_exit: follow red line | enter [g3_6_2] jiquani's sanctum
+* find (quest:2_cores) for (quest:2_generators) (v-shape) | <checkpoint> -travel to start, activate (quest:soul_core) | kill zicoatl (quest:(core)) || <waypoint> to [g3_3] jungle ruins
+* activate <quest_2> stone_altar | enter [g3_2_2] the matlan waterways
+* optional: <spirit2> league | optional: <spell_weap>: <checkpoint> hut || <belt>: <checkpoint> grave | find <waypoint> || reach mechanism (end) | <checkpoint> -travel to <waypoint> || enter [g3_7] azak bog
+* optional: <quest_2> flameskin_ritual | (hint)__ 25%_fire_res for rest of zone | kill <checkpoint> ignagduk (quest:(skull)) | (hint)__ <quest_2> flame_ritual points to her | <portal> [g3_town] ziggurat encampment
+* <quest_2> servi: ailment_charm | leaguestart: optional: check vendors | (quest:ascension): <waypoint> to [g3_10_airlock] temple of chaos | (hint)__ build-dependent: can be done later | go <3>: <quest_2> alva, enter [g3_8] the drowned city
+* optional: medved's crest: league | leaguestart: <in-out2> areaidg3_9: <waypoint> ;; the molten vault | reach <checkpoint> [g3_11] apex of filth
+* optional: qual <flasks>: find (quest:3_mushrooms) | (hint)__ bring them to <checkpoint> cauldron | (hint)__ (opposite the <waypoint> + start area) | kill queen_of_filth (quest:(idol)) | <portal> to [g3_town] ziggurat encampment
+* leaguestart: optional: check vendors | leaguestart: <waypoint> areaidg3_9: kill mektul ;; the molten vault | (hint)_ - <quest_2> oswald: <skill2>, <artificer>, (quest:reforge_bench) | (hint)_ - skippable_for_later if preferred | go <3> to door: [g3_12] temple of kopec
+* optional: <spirit2> league | find corner <arena> exits: kill ketzuli | <quest_2> alva: [g3_town] ziggurat encampment | (hint)__ opt. skip: <portal> when she says "wait"
+* enter the gateway | follow stairs to [g3_14] utzaal
+* kill goliaths (quest:(heart)) | (hint)__ plan b: next zone (2nd half) | find & kill <checkpoint> arena:napuatzi | (hint)__ war-cry sound leads to her | enter <checkpoint> [g3_16] aggorat
+* optional: <skill2> league | find plaza and <checkpoint> || farm (quest:heart?) | use (quest:heart): <checkpoint> blood_sacr. (edge) | enter areaidg3_17 (edge) ;; the black chambers
+* find & defeat <checkpoint> arena:doryani | (hint)__ zone: mazes connected by bridges | <portal> to [g3_town] ziggurat encampment
+* <quest_2> doryani: (quest:cut-scene) | <quest_2> doryani || <quest_2> alva: [g4_town] kingsmarch | info:_act_4_league-start_shuffle | (hint)__ <quest_2> matiki's position is unknown, so | (hint)__ every arena:boss has a free <quest_2> matiki step
+=========== ACT 4
+* <quest_2> doryani || <quest_2> alva: (quest:charter) | leaguestart: optional: check (extra) vendors: | (hint)_ - areaidg4_8a: <jewelry/caster> ;; arastas | (hint)_ - areaidg4_11_1a: <atk_weapons> ;; ngakanu | <quest_2> makoru (ship): [g4_1_1] isle of kin
+* leaguestart: optional: <jeweller> in <checkpoint> delve_site | optional: <gcp> league || <skill> <support2> in <checkpoint> beast_pen | twinkrun: optional: <jeweller> in <checkpoint> delve || <quest_2> (quest:map) in <checkpoint> boat | optional: greater <b-rune> from <checkpoint> arena:blind_beast | leaguestart: find <quest_2> (quest:map-piece) in <checkpoint> boat | reach [g4_1_2] volcanic warrens
+* optional: qual fire/light <ring> in <checkpoint> nest | (hint)_ - element = golem_killed_last | (hint)_ - can roll multiple ele-mods | follow lava upstream: | (hint)__ kill <checkpoint> krutog & free <quest_2> matiki? | makoru (ship): [g4_2_1] kedge bay
+* optional: <support> league || optional: alch: <checkpoint> tidal_cay | twinkrun: optional: <quest_2> (quest:map-piece) in <checkpoint> stash | leaguestart: find <quest_2> (quest:map-piece) in <checkpoint> stash | reach [g4_2_2] journey's end
+* activate <waypoint> | <quest_2> tujen || kill <checkpoint> hartlin | enter <portal> || <portal> to [g4_town] kingsmarch
+* leaguestart: optional: check vendors | <quest_2> dannig: (quest:verisium_spikes) | enter <portal> [g4_2_2] journey's end
+* <quest_2> freya || kill omniphobia | makoru (ship): [g4_3_1] whakapanu island | <portal> to [g4_town] kingsmarch
+* <quest_2> tujen: (quest:book) + <skill> | enter <portal> [g4_3_1] whakapanu island
+* optional: <support> in <checkpoint> crabshell_cavern | twinkrun: optional: <quest_2> (quest:map-piece) on <checkpoint> pirate | leaguestart: find_2: | (hint)_ - <quest_2> (quest:map-piece): <checkpoint> petr._pirate | (hint)_ - <quest_2> (quest:fin): <checkpoint> arena:great_white (edge) | twinkrun: kill <checkpoint> great_white (edge) | enter [g4_3_2] singing caverns
+* optional: <all-res_amu>: (quest:pearl) in <checkpoint> clam | (hint)__ give it to <quest_2> rog in [g4_town] kingsmarch | follow the singing_voice: | (hint)__ kill <checkpoint> diamora & free <quest_2> matiki? | makoru (ship): areaidg4_11_1a  ;; ngakanu
+* leaguestart: optional: <quest_2> ruhaki (vendor): <atk_weapons> | give (quest:shark_fin) to <quest_2> kaimana | (hint)__ (quest:buff) is permanent: cannot_be_changed | makoru (ship): [g4_5_1] abandoned prison
+* (quest:buff): 30% inc. flask recovery | (hint)_ - kill necromancers (quest:(key)) | (hint)_ - find <checkpoint> chapel, activate (quest:statue) | enter [g4_5_2] solitary confinement
+* reach the end of the zone: | (hint)__ kill <checkpoint> prisoner & free <quest_2> matiki? | makoru (ship): [g4_7] shrike island
+* twinkrun: optional: <quest_2> (quest:map-piece) in <checkpoint> nest | leaguestart: find <quest_2> (quest:map-piece) in <checkpoint> nest | reach the end of the zone: | (hint)__ kill <checkpoint> scourge & free <quest_2> matiki? | <portal> to [g4_town] kingsmarch
+* <quest_2> hooded one | twinkrun: optional: makoru (ship): [g4_13] plunder's point | leaguestart: optional: check vendors | leaguestart: makoru (ship): [g4_13] plunder's point | (hint)__ clear expedition || enter <arena> post | makoru (ship): [g4_4_1] eye of hinekora
+* optional: chaos orb: league | <quest_2> matiki || <quest_2> well || survive 3 tests | (hint)__ <spirit2>: waterfall between tests 2 & 3 | <quest_2> pay_respects in <checkpoint> silent_hall | enter [g4_4_2] halls of the dead
+* complete 3 <checkpoint> tests: (quest:tattoos) | (hint)__ <quest_2> totems: turn in (quest:tattoos) | defeat <checkpoint> yama (quest:(silver_coin)) | enter [g4_4_3] trial of the ancestors
+* <quest_2> navali: (quest:tattoo_of_hinekora) | makoru (ship): [g4_8b] arastas (hostile)
+* <quest_2> lorandis: follow & leave | optional: 3 <exa> in <checkpoint> bell (cliff side) | optional: 3 <regal> in <checkpoint> bell (opposite side) | kill torvian: [g4_10] the excavation
+* kill <checkpoint> benedictus | enter the site: (quest:cut-scene) | (hint)__ esc:_respawn when quest says | (hint)__ "speak to the hooded one" | <portal> to [g4_town] kingsmarch
+* leaguestart: optional: check vendors | <quest_2> rhodri (ship): [g4_11_1b] ngakanu
+* leaguestart: greater <jeweller>: league | twinkrun: optional: greater <jeweller>: league | reach [g4_11_2] heart of the tribe
+* find & defeat arena:tavakai | <quest_2> tavakai || <portal> [g4_town] kingsmarch
+* non-linear_interludes:_2-3-2-1 | (hint)__ this order prioritizes (quest:buffs) | using_the_timer?_extra_step: | (hint)__ <quest_2> hooded one: ogham | <quest_2> hooded one: vastiri_desert | enter [p2_town] the khari bazaar

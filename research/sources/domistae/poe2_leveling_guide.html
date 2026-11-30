@@ -1,0 +1,419 @@
+<!--
+  PoE2 Leveling Guide — Campaign Acts I–IV & Interludes
+  Copyright (c) 2026 domistae
+  Licensed under the MIT License — see LICENSE for the full text.
+  Source: https://github.com/domistae/poe2-leveling
+  Live site: https://domistae.github.io/poe2-leveling/poe2_leveling_guide.html
+
+  You are free to use, modify, and redistribute this code, including for commercial purposes.
+  You MUST preserve this notice and provide attribution to the original source.
+  See README.md for full attribution requirements.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>PoE2 Leveling Guide 0.5.5 — Campaign Acts I–IV Interactive Checklist</title>
+    <meta name="description" content="PoE2 Patch 0.5.5 (Forbidden Rites): free interactive Path of Exile 2 leveling guide for Acts I–IV and the Interludes. Waypoints, skill points, rewards, and optimal pathing for every class.">
+    <meta name="author" content="domistae">
+    <meta name="theme-color" content="#181410">
+    <link rel="canonical" href="https://domistae.github.io/poe2-leveling/poe2_leveling_guide.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PoE2 Leveling Guide">
+    <meta property="og:title" content="PoE2 Leveling Guide 0.5.5 — Campaign Acts I–IV Interactive Checklist">
+    <meta property="og:description" content="PoE2 Patch 0.5.5 (Forbidden Rites): free interactive Path of Exile 2 leveling guide for Acts I–IV and the Interludes. Waypoints, skill points, rewards, and optimal pathing for every class.">
+    <meta property="og:url" content="https://domistae.github.io/poe2-leveling/poe2_leveling_guide.html">
+    <meta property="og:image" content="https://domistae.github.io/poe2-leveling/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Path of Exile 2 Leveling Guide — Interactive checklist for Patch 0.5.5 Forbidden Rites">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PoE2 Leveling Guide 0.5.5 — Campaign Acts I–IV Interactive Checklist">
+    <meta name="twitter:description" content="PoE2 Patch 0.5.5 (Forbidden Rites): free interactive Path of Exile 2 leveling guide for Acts I–IV and the Interludes. Waypoints, skill points, rewards, and optimal pathing for every class.">
+    <meta name="twitter:image" content="https://domistae.github.io/poe2-leveling/og-image.png">
+
+    <meta name="google-site-verification" content="97--Tcu6ftMsekIsByOualijpqUhXa_pOvMME-dgzXM">
+    <script src="assets/analytics.js" defer></script>
+    <link rel="stylesheet" href="assets/fonts/fonts.css">
+    <script src="assets/site.js"></script>
+    <link rel="stylesheet" href="assets/base.css">
+    <link rel="stylesheet" href="assets/checklist.css">
+    <style>
+
+/* ─── SIDEBAR ──────────────────────────────────────────────── */
+.sidebar {
+    width: 240px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+    padding: 1.25rem 1rem;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-sm);
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+/* Sidebar buttons */
+.reset-btn, .export-btn, .import-btn {
+    width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+    color: var(--text-muted); padding: 0.45rem; border-radius: 2px; cursor: pointer;
+    font-size: 0.6875rem; transition: all 0.15s; margin-top: 0.4rem;
+    font-family: var(--font-body); letter-spacing: 0.3px;
+}
+.reset-btn:hover { background: var(--overlay-gold-soft); color: var(--text-primary); border-color: var(--gold); }
+.export-btn { color: var(--sage); }
+.export-btn:hover { background: var(--overlay-sage); border-color: var(--sage); }
+.import-btn { color: var(--steel); }
+.import-btn:hover { background: var(--overlay-steel); border-color: var(--steel); }
+
+/* ─── MAIN ─────────────────────────────────────────────────── */
+.main { margin-left: 240px; flex: 1; padding: 1.75rem 2.25rem; max-width: 940px; }
+
+/* Steps */
+.step {
+    display: flex;
+    background: var(--bg-surface);
+    margin-bottom: 1px;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+}
+
+/* ─── INDEX-SPECIFIC ───────────────────────────────────────── */
+.index-container {
+    max-width: 1080px; margin: 0 auto;
+    padding: 2.25rem 1.5rem 4rem; position: relative; z-index: 1;
+}
+
+@media (max-width: 700px) {
+    .top-nav-link { padding: 0 0.5rem; font-size: 0.75rem; }
+}
+/* Left-aligned major section heading with a rule — reads as a real title
+   rather than the small centred quest-log label. */
+.section-title {
+    font-family: var(--font-display); color: var(--gold);
+    font-size: 1rem; letter-spacing: 2.2px; text-transform: uppercase;
+    /* --gold only reaches 3.1 on the light ground; the deeper gold clears AA.
+       Same swap index.html already makes for .codex-wordmark. */
+    font-weight: 600; text-align: left;
+    margin: 2.75rem 0 0.9rem; padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--border-accent);
+}
+:root:not([data-theme="dark"]) .section-title { color: var(--gold-deep); }
+.section-title .sub {
+    display: block; font-family: var(--font-body); font-size: 0.6875rem;
+    letter-spacing: 0.4px; text-transform: none; font-weight: 400;
+    color: var(--text-body); margin-top: 0.3rem;   /* --text-muted lands at 4.49, just under AA */
+}
+/* Section intro paragraphs run the full container width */
+.section-intro {
+    font-size: 0.78125rem; color: var(--text-body);
+    margin: 0 0 1.25rem; line-height: 1.6;
+}
+
+/* Subtle inner vignette on league tiles */
+
+/* ─── MOBILE ───────────────────────────────────────────────── */
+@media (max-width: 900px) {
+    .sidebar {
+        position: relative; width: 100%; height: auto;
+        border-right: none; border-bottom: 1px solid var(--border-subtle);
+    }
+    .container { flex-direction: column; }
+    .main { margin-left: 0; padding: 1.25rem 1rem; max-width: 100%; }
+}
+
+    
+
+/* ── Disclaimer block ─────────────────────────────────────── */
+.disclaimer-block {
+    margin: 3rem 0 1.5rem;
+    padding: 1.5rem 0 0;
+    border-top: 1px solid var(--border-subtle);
+}
+.disclaimer-block h3 {
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    font-size: 0.71875rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin: 0 0 0.55rem;
+    font-weight: 600;
+    text-align: center;
+}
+.disclaimer-block h3:not(:first-child) { margin-top: 1.4rem; }
+.disclaimer-block p {
+    font-size: 0.65625rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+    margin: 0 0 0.55rem;
+    /* no max-width — fill the container, no false right indent */
+}
+.disclaimer-block p:last-child { margin-bottom: 0; }
+.disclaimer-block strong { color: var(--text-body); font-weight: 600; }
+.disclaimer-block a { color: var(--gold); text-decoration: underline; }
+.disclaimer-block a:hover { color: var(--gold-deep); }
+
+
+    </style>
+    <link rel="stylesheet" href="assets/skin.css">
+</head>
+<body class="backdrop-leveling">
+    <button type="button" class="theme-toggle" aria-label="Toggle theme">
+        <span class="icon" id="theme-icon">☀</span>
+        <span id="theme-label">Light</span>
+    </button>
+
+    <nav class="top-nav" aria-label="Main navigation">
+        <a href="index.html" class="top-nav-home">← Home</a>
+        <div class="top-nav-links">
+            <a href="poe2_leveling_guide.html" class="top-nav-link current" aria-current="page">Leveling</a>
+            <a href="poe2_endgame_guide.html" class="top-nav-link">Endgame</a>
+            <a href="poe2_league_guide.html" class="top-nav-link">League</a>
+        </div>
+    </nav>
+
+    <div class="index-container">
+        <header class="header">
+            <h1>POE 2 Leveling Guide</h1>
+            <div class="subtitle">Acts I–IV · Interludes · All Classes</div>
+            <div class="version">Patch 0.5.5 · Forbidden Rites · event league, runs until 1.0</div>
+        </header>
+
+        <!-- ╔══ PATCH 0.5 · COMBINED NOTICE ═══════════════════════════════════ ╗ -->
+        <div class="endgame-banner" style="border-left-color: var(--plum); margin-bottom: 1.5rem; padding-top: 0.85rem; padding-bottom: 0.85rem;">
+            <div>
+                <span class="label">Patch 0.5.5 · Forbidden Rites</span>
+                <ul style="margin: 0.5rem 0 0; padding-left: 1.1rem; font-size: 0.78125rem; line-height: 1.65;">
+                    <li><strong>All acts</strong> — updated &amp; verified for rewards, drops, and routing (speedrun tips still need checking)</li>
+                    <li><strong>Interludes</strong> — updated &amp; verified for 0.5 (5.1–5.3 rebuilt, any-order routing, Fate of the Vaal)</li>
+                    <li>Working to <strong>condense every page</strong> — less text, easier to read</li>
+                </ul>
+            </div>
+            <div style="margin-top: 0.65rem; padding-top: 0.55rem; border-top: 1px dotted var(--border-subtle);">
+                <small style="opacity: 0.85; font-size: 0.6875rem; color: var(--text-muted);">
+                    AI-assisted, community-verified ·
+                    Found something wrong?
+                    <a href="https://github.com/domistae/poe2-leveling/issues/new">open an issue</a>.
+                </small>
+            </div>
+        </div>
+        <!-- ╚═══════════════════════════════════════════════════════════════════ ╝ -->
+
+        <!-- ╔══ CAMPAIGN ════════════════════════════════════════════════ ╗ -->
+        <div class="quest-log-title">Campaign Progress</div>
+
+        <div class="journey">
+            <div class="act-entry">
+                <a href="poe2_act1_guide.html" class="act-link">
+                    <div class="act-header">
+                        <span class="act-name">Act I — Clearfell to Ogham</span>
+                        <span class="act-meta">Lvl 1–14 · ~65 steps</span>
+                    </div>
+                    <div class="act-rewards">
+                        <span class="reward">+4 Skill Points</span>
+                        <span class="reward">+30 Spirit</span>
+                        <span class="reward">+20 Life</span>
+                        <span class="reward res">+10% Cold Res</span>
+                        <span class="reward special">Salvage Bench</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="act-entry">
+                <a href="poe2_act2_guide.html" class="act-link">
+                    <div class="act-header">
+                        <span class="act-name">Act II — Vastiri to Dreadnought</span>
+                        <span class="act-meta">Lvl 14–29 · ~78 steps</span>
+                    </div>
+                    <div class="act-rewards">
+                        <span class="reward">+4 Skill Points</span>
+                        <span class="reward res">+10% Lightning Res</span>
+                        <span class="reward special">1st Ascendancy</span>
+                        <span class="reward special">+1 Charm Slot</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="act-entry">
+                <a href="poe2_act3_guide.html" class="act-link">
+                    <div class="act-header">
+                        <span class="act-name">Act III — Sandswept to Ziggurat</span>
+                        <span class="act-meta">Lvl 30–42 · ~87 steps</span>
+                    </div>
+                    <div class="act-rewards">
+                        <span class="reward">+4 Skill Points</span>
+                        <span class="reward">+30 Spirit</span>
+                        <span class="reward res">+10% Fire Res</span>
+                        <span class="reward special">2nd Ascendancy</span>
+                        <span class="reward warn">Permanent Choice</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="act-entry">
+                <a href="poe2_act4_guide.html" class="act-link">
+                    <div class="act-header">
+                        <span class="act-name">Act IV — Karui Archipelago</span>
+                        <span class="act-meta">Lvl 42–52 · ~67 steps</span>
+                    </div>
+                    <div class="act-rewards">
+                        <span class="reward">+4 Skill Points</span>
+                        <span class="reward">+5% Max Mana</span>
+                        <span class="reward special">Tattoo Choice</span>
+                        <span class="reward special">Hideout</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="act-entry final">
+                <a href="poe2_interludes_guide.html" class="act-link">
+                    <div class="act-header">
+                        <span class="act-name">Interludes — V.1, V.2, V.3</span>
+                        <span class="act-meta">Lvl 52–59 · Reward Ref</span>
+                    </div>
+                    <div class="act-rewards">
+                        <span class="reward">+8 Skill Points</span>
+                        <span class="reward">+5% Max Life</span>
+                        <span class="reward">+40 Spirit</span>
+                        <span class="reward special">Free Unique</span>
+                        <span class="reward special">7 Boons</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- ╔══ FORBIDDEN RITES · CURRENT LEAGUE MECHANIC ═════════════════════ ╗ -->
+        <!-- Plum = TEMPORARY league content. Replace this whole block when the
+             league rotates; nothing else on the site should carry plum. -->
+        <div class="section-title">Forbidden Rites — The League Mechanic<span class="sub">Patch 0.5.5 · temporary event league content</span></div>
+        <p class="section-intro">
+            Forbidden Rites is an <strong>event league</strong> with its own economy and ladder, running until the 1.0
+            release. The mechanic is a <strong>reworked Ritual</strong>, split into a campaign half and an endgame half.
+            Because it is league content it is described here <strong>once</strong>, rather than repeated in every act —
+            you will meet it in <em>every</em> zone regardless of route.
+        </p>
+
+        <div class="preview-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0.85rem; margin-bottom: 1rem;">
+
+            <!-- Campaign half -->
+            <article style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-left: 3px solid var(--plum); border-radius: 4px; padding: 0.95rem 1.05rem; box-shadow: var(--shadow-sm);">
+                <header style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.6rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border-subtle);">
+                    <h3 style="font-family: var(--font-display); color: var(--plum); font-size: 0.78125rem; letter-spacing: 1.6px; text-transform: uppercase; margin: 0; font-weight: 600;">In the Campaign</h3>
+                    <span style="font-size: 0.59375rem; color: var(--text-muted); letter-spacing: 0.8px; text-transform: uppercase; font-family: var(--font-mono);">Acts I–IV + Interludes</span>
+                </header>
+                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.75rem; color: var(--text-body); line-height: 1.55;">
+                    <li><strong>One Ritual in every area.</strong> Every campaign zone holds a Ritual encounter — not a rare spawn. Unlike endgame Rituals, these reward <strong>levelling items</strong>: crafting currency and a batch of equipment, rather than the Unique-only selection.</li>
+                    <li><strong>Boss Ritual clusters.</strong> <strong>Twice per Act</strong> and <strong>once per Interlude</strong>, clusters of <strong>Ritual Effigies</strong> appear on the World Map.</li>
+                    <li><strong>Bosses chain forward.</strong> Beat a boss Ritual and that boss is <strong>carried into the next Ritual in the cluster</strong> in the following area — you fight it again on top of the new one, building into an increasingly dangerous series of boss waves.</li>
+                    <li><strong>Chain payout.</strong> Finish the full series and you can spend your accumulated <strong>Tribute on Unique Items</strong>.</li>
+                    <li><strong>Aoife</strong> introduces each encounter. In a party, <strong>every player in the area must hear her introduction</strong> before the Ritual will start.</li>
+                </ul>
+            </article>
+
+            <!-- Endgame half -->
+            <article style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-left: 3px solid var(--plum); border-radius: 4px; padding: 0.95rem 1.05rem; box-shadow: var(--shadow-sm);">
+                <header style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.6rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border-subtle);">
+                    <h3 style="font-family: var(--font-display); color: var(--plum); font-size: 0.78125rem; letter-spacing: 1.6px; text-transform: uppercase; margin: 0; font-weight: 600;">In the Endgame</h3>
+                    <span style="font-size: 0.59375rem; color: var(--text-muted); letter-spacing: 0.8px; text-transform: uppercase; font-family: var(--font-mono);">Atlas · Maps</span>
+                </header>
+                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.75rem; color: var(--text-body); line-height: 1.55;">
+                    <li><strong>Sacred Bloom.</strong> A league-exclusive currency that now appears in the Ritual reward window. Use it to add the <strong>Viridian Wildwood</strong> to a cluster of Maps on your Atlas — right-click the item, then left-click a point on the Atlas.</li>
+                    <li><strong>The Wildwood.</strong> A separate fog-shrouded forest at the <em>start</em> of the map, where visibility drops the deeper you go. Follow and collect <strong>trails of Azmeri Wisps</strong>, then you are returned to the main map.</li>
+                    <li><strong>Wisps empower the map.</strong> On leaving, monsters in the map area are affected by the Wisps you gathered — <strong>more powerful and more rewarding</strong>. The mix you collect determines the reward profile.</li>
+                    <li><strong>Stacking Tablets.</strong> Using more than one <strong>Ritual Tablet</strong> now adds an extra Altar to a Map where possible, and increases the quantity of Wisps inside the Wildwood.</li>
+                    <li><strong>Royal Lenience</strong> — new Ritual Atlas notable. Tribute already offered to the King may be used to <strong>Defer</strong> items, at <strong>500% more</strong> Offered Tribute cost.</li>
+                    <li><strong>Party Tribute.</strong> Party members now earn their own Ritual Tribute with their own reward selection, or can offer it to the King in the Mists.</li>
+                </ul>
+            </article>
+
+        </div>
+
+        <div class="note warn" style="margin-left: 0; margin-bottom: 1.75rem;">
+            <span class="label">Flagged — not in the patch notes</span>
+            The <strong>Wisp types</strong> are community-derived, inherited from PoE1's Affliction league, and are
+            <strong>not named in the 0.5.5 notes</strong>: <strong>Primal</strong> (blue) upgrades normal monsters to magic,
+            <strong>Vivid</strong> (yellow) adds affixes to rares, <strong>Wild</strong> (purple) increases item rarity.
+            A fourth <strong>Sacred Wisp</strong> is listed by some sites with an unknown effect — unconfirmed. Note also that
+            the patch notes spell it <strong>Sacred Bloom</strong>; some pre-launch previews said "Sacred Blossom". Treat all
+            of this as unverified until you see it in play.
+        </div>
+        <!-- ╚═══════════════════════════════════════════════════════════════════ ╝ -->
+
+        <!-- ╔══ SPEEDRUN TIPS · consolidated from all acts ════════════════════ ╗ -->
+        <div class="section-title">Speedrun &amp; Efficiency Tips<span class="sub">Community-sourced · collected from every act into one list</span></div>
+        <p class="section-intro">
+            These used to sit in a collapsed box on each act page. They are gathered here so you can read
+            them once before a run rather than re-opening them five times. Act-specific ones are labelled.
+        </p>
+        <ul style="list-style: none; padding: 0; margin: 0 0 2.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0.4rem 1.6rem; font-size: 0.71875rem; line-height: 1.55; color: var(--text-body);">
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Play with urgency.</strong> Minimise town time and never stop moving in a zone — even inefficient progress beats no progress. Target is roughly a 5-hour campaign.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Don't study layouts.</strong> GGG level designer Sunna said publicly that too much was reworked in 0.5 for layout study to pay off. Push forward even when unsure of direction.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Focus magic packs.</strong> Blue-name monsters give roughly <strong>3.5×</strong> the XP of equivalent whites. Skip white packs unless you are under-levelled.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Stay on the XP curve.</strong> Margin of safety = 3 levels under the area, +1 per 16 character levels. Push XP when you fall outside it.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Don't mule.</strong> Push to the <strong>Red Vale weapon racks</strong> — guaranteed to drop a 2nd-tier Martial weapon (long quarterstaff, smithing hammer, tense crossbow).</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Ration regals and exalts.</strong> One or two regals per act, ideally on weapon bases that hit modifier breakpoints. Save exalts.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Don't over-craft.</strong> Expect to finish a whole act without a weapon upgrade. The next real gear bracket is <strong>Tier 1 maps</strong> — save currency for endgame.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Save artificers, runes and whetstones</strong> for your weapon at the end of Act 4, once you know what you are carrying into the Interludes and maps.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Buy fewer times, more efficiently.</strong> When you do find an upgrade early, ignore vendors until the next act starts.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Use a regex in vendor search bars</strong> to highlight the bases you want. Cuts town shopping from minutes to seconds.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Use a levelling item filter</strong> with aggressive base highlighting for your build — hide junk, surface upgrades only.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Menu hotkeys.</strong> Hold <kbd>Ctrl</kbd> on the passive tree to auto-confirm points. Bind <strong>Quick Assign</strong> (no default key) for attribute nodes. <kbd>Ctrl+Shift+L/R-click</kbd> on the hotbar assigns weapon-swap skills.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Pre-organise your stash on Standard</strong> a few days before league start — tab names, layouts and highlights carry over to your fresh character.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Pick a levelling Ascendancy.</strong> Demon Form (Infernalist), Smith of Kitava, Sorcery Ward (Mercenary) give flat damage and survivability without needing specific items. You can re-spec for endgame.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--steel);">◆</span><strong>Confirm your Ascendancy is final</strong> before the <strong>+2 SP</strong> completion turn-in at the end of the Interludes.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--gold);">◆</span><strong>Act I — Cemetery.</strong> Do <strong>Draven first</strong>, then leave and re-enter to refresh the zone before Asinia — her drops scale with the higher zone level.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--gold);">◆</span><strong>Act I —</strong> aim for <strong>Lvl 14</strong> before the Geonor fight.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--gold);">◆</span><strong>Act II —</strong> run <strong>Mastodon Badlands before Keth</strong>; Kabala drops a Lvl 7 gem, which is a large spike for every class.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--gold);">◆</span><strong>Act II — delay ascension to Lvl 28.</strong> Skip the highly mobile Balbala fight in Traitor's Passage; farm a backup <strong>Djinn Barya</strong> from the Watchful Twins in Deshar, then on trial entry manually pick the Lvl 28 Barya rather than the Lvl 22 default. Better resistances at trial end — this is the speedrun meta.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--gold);">◆</span><strong>Act II — trial room preference:</strong> Ritual &gt; Chalice &gt; Hourglass &gt; Gauntlet.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--gold);">◆</span><strong>Act II —</strong> aim <strong>Lvl 29</strong> for Jamanra and <strong>Lvl 30</strong> entering Act III.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--gold);">◆</span><strong>Before maps —</strong> the Arbiter of Ash is no longer the top of the mountain; the apex is now the <strong>Arbiter of Divinity</strong>. See the <a href="poe2_endgame_guide.html" style="color: var(--gold);">endgame guide</a>.</li>
+        </ul>
+        <!-- ╚═══════════════════════════════════════════════════════════════════ ╝ -->
+
+        <!-- ╔══ 0.5 STREAMLINING PREVIEW ══════════════════════════════════════ ╗ -->
+        <div class="section-title">Permanent Campaign Changes<span class="sub">Core since 0.5 — these stay when the league rotates</span></div>
+        <p class="section-intro">
+            These campaign changes are <strong>confirmed in the 0.5 patch notes</strong> — <strong>structural changes</strong> to zones, mechanics, and core content. The <strong>navigational visual cues</strong> GGG added now live in the act guides themselves, described in the zone where each one actually starts. Per GGG level designer Sunna, <strong>don't study layouts</strong> — much was reworked.
+        </p>
+
+        <ul style="list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 0.35rem 1.6rem; font-size: 0.71875rem; line-height: 1.55; color: var(--text-body);">
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--tan);">◆</span><strong>Act II — Dreadnought Vanguard removed.</strong> Jamanra is fought directly in The Dreadnought.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--tan);">◆</span><strong>Act III reordered.</strong> Area order rearranged; the Act 3 sidebar zone list is the source of truth.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--tan);">◆</span><strong>Matlan Waterways.</strong> Levers are now walk-over pressure pads; the final canal ships pre-drained.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--tan);">◆</span><strong>Monster density reduced</strong> in the back half of the campaign, especially the Interludes.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--tan);">◆</span><strong>Farrow (Acts 1–4).</strong> The Verisium Anvil now unlocks via the Runeseeker quest in <a href="poe2_act4_guide.html" style="color: var(--gold);">Act 4</a>; the per-act Runeforging ladder is Runes of Aldur–only.</li>
+            <li style="padding-left: 0.95rem; position: relative;"><span style="position: absolute; left: 0; color: var(--tan);">◆</span><strong>Fate of the Vaal (core).</strong> 6 Ancient Beacons in Act 3 + 6 more in the Interludes open the Vaal Ruins portal.</li>
+        </ul>
+
+        <!-- ╚═══════════════════════════════════════════════════════════════════ ╝ -->
+
+        <div class="features">
+            <div class="features-title">Codex Features</div>
+            <div class="features-list">
+                <span class="feature">Progress saves to browser</span>
+                <span class="feature">All waypoints marked</span>
+                <span class="feature">Patch 0.5 confirmed</span>
+                <span class="feature">Mobile friendly</span>
+                <span class="feature">All classes</span>
+                <span class="feature">Recommended zone levels</span>
+            </div>
+        </div>
+
+        <footer class="site-footer">
+            <div class="site-footer-tag">Made for the PoE2 community · A community-driven summary, AI-assisted</div>
+            <div class="site-footer-links">
+                <a href="https://github.com/domistae/poe2-leveling/issues/new" class="site-footer-link">Suggestions</a>
+                <a href="https://github.com/domistae/poe2-leveling" class="site-footer-link">GitHub</a>
+            </div>
+            <div class="site-footer-disclaimer">Path of Exile 2 is © Grinding Gear Games. Unofficial fan-made content.</div>
+        </footer>
+    </div>
+</body>
+</html>

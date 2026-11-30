@@ -1,0 +1,54 @@
+# Adapted from "PoE2 Leveling Campaign & Endgame Guide" by domistae
+# (https://github.com/domistae/poe2-leveling, MIT, Copyright (c) 2026 domistae) and the
+# Exile-UI act tracker by Lailloken (https://github.com/Lailloken/Exile-UI, MIT,
+# Copyright (c) 2022 Lailloken). See THIRD_PARTY_NOTICES.md.
+# Popups triggered by character level and/or zone, read from Client.txt.
+#
+# when:
+#   level_at_least: N   - character level >= N (from "is now level N" lines)
+#   level_below: N      - character level < N
+#   act: N              - only while in act N (from the zone id: g2_* -> act 2)
+#   zone: id            - only on entering this zone
+#   below_area_by: N    - character level is N or more below the area level
+# once: true            - show only once per character
+# conf / src: see data/sources.yaml
+
+popups:
+  - id: ascend_1
+    when: {act: 2, level_at_least: 28}
+    once: true
+    text: "Level 28: do the Trial of the Sekhemas for your 1st Ascendancy. Use the Barya from the Deshar vultures."
+    conf: single
+    src: [D, E]
+
+  - id: ascend_1_early
+    when: {zone: g2_town, act: 2, level_below: 28}
+    once: true
+    text: "Ascending early? The Trial of the Sekhemas is unlocked from the Desert Map after the Halani Gates (needs Balbala's Barya)."
+    conf: verified
+    src: [E, M]
+
+  - id: ascend_2
+    when: {act: 3, level_at_least: 33}
+    once: true
+    text: "Level 33+: Trial of Chaos for your 2nd Ascendancy, once you have the Inscribed Ultimatum from the Chimera."
+    conf: single
+    src: [D]
+
+  - id: geonor_level
+    when: {zone: g1_15, level_below: 14}
+    text: "Below level 14 for Geonor. Kill blue packs on the way down."
+    conf: single
+    src: [D]
+
+  - id: jamanra_level
+    when: {zone: g2_12, level_below: 29}
+    text: "Below level 29 for Jamanra. Farm the blue packs at the final checkpoint by resetting."
+    conf: single
+    src: [D, M]
+
+  - id: underleveled
+    when: {below_area_by: 4}
+    text: "You're 4+ levels under this area. Prioritise magic (blue) packs until you catch up."
+    conf: single
+    src: [D]
