@@ -46,6 +46,7 @@ def ctl(tmp_path):
     for p in c.p.values():
         p.close()
     c.grid.close()
+    c.move_panel.close()
 
 
 def press(c, name):
@@ -424,3 +425,86 @@ def test_update_check_respects_setting(ctl):
     ctl.s["check_updates"] = True
     ctl.start_update_check(check=lambda: calls.append(1))       # up to date -> None
     assert _wait(lambda: bool(calls)) and ctl.update_info is None
+
+
+# --- move mode: true sizes, move panel ---------------------------------------------
+
+def test_move_mode_keeps_every_box_the_same_size(ctl):
+    for name in ctl.p:                                      # borders on and off both
+        ctl.s.box(name)["show"] = True
+    ctl.settings_changed()
+    for border in (True, False):
+        for name in ctl.p:
+            ctl.s.box(name)["border"] = border
+        ctl.settings_changed()
+        app.processEvents()
+        before = {n: (p.width(), p.height()) for n, p in ctl.p.items()}
+        press(ctl, "move")
+        assert ctl.move_mode
+        during = {n: (p.width(), p.height()) for n, p in ctl.p.items()}
+        assert during == before, f"border={border}: {before} -> {during}"
+        assert all(p.badge.isVisible() and p.badge.size() == p.size() for p in ctl.p.values() if p.isVisible())
+        press(ctl, "move")
+        assert {n: (p.width(), p.height()) for n, p in ctl.p.items()} == before
+        assert not any(p.badge.isVisible() for p in ctl.p.values())
+
+
+def test_move_panel_only_in_move_mode(ctl):
+    assert not ctl.move_panel.isVisible()
+    press(ctl, "move")
+    assert ctl.move_panel.isVisible()
+    assert not ctl.move_panel.testAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)   # clickable
+    assert "move_panel" not in ctl.visible_rects()          # never snaps or joins with the boxes
+    press(ctl, "toggle")                                    # Ctrl+Alt+O hides it with everything else
+    assert not ctl.move_panel.isVisible()
+    press(ctl, "toggle")
+    assert ctl.move_panel.isVisible()
+    ctl.move_panel.done.click()                             # Done ends move mode
+    app.processEvents()
+    assert not ctl.move_mode and not ctl.move_panel.isVisible()
+
+
+def test_move_panel_grid_controls(ctl):
+    press(ctl, "move")
+    mp = ctl.move_panel
+    assert not mp.grid_show.isChecked() and not ctl.grid.isVisible()
+    mp.grid_show.click()
+    assert ctl.s["grid_show"] and ctl.grid.isVisible()
+    mp.grid_size.setValue(80)
+    assert ctl.s["grid_size"] == 80
+    mp.grid_snap.setCurrentIndex(1)
+    assert ctl.s["grid_snap"] == "center"
+    mp.gap.setValue(12)
+    assert ctl.s["gap"] == 12
+    press(ctl, "grid")                                      # hotkey keeps the checkbox in step
+    assert not mp.grid_show.isChecked() and not ctl.grid.isVisible()
+    saved = Settings(ctl.s.path)
+    assert saved["grid_size"] == 80 and saved["grid_snap"] == "center" and saved["gap"] == 12
+
+
+def test_move_panel_dock_button(ctl):
+    press(ctl, "move")
+    ctl.p["level"].move(5, 5)
+    ctl.move_panel.dock.click()
+    app.processEvents()
+    assert ctl.p["level"].pos() != QPoint(5, 5)
+
+
+def test_move_panel_drag_by_title_saves_position(ctl):
+    from PySide6.QtGui import QMouseEvent
+    from PySide6.QtCore import QEvent
+    press(ctl, "move")
+    mp = ctl.move_panel
+    start = mp.pos()
+    t = mp.title
+    local = QPointF(t.mapTo(mp, QPoint(5, 5)))
+    g = QPointF(mp.mapToGlobal(local.toPoint()))
+
+    def ev(kind, gp):
+        return QMouseEvent(kind, QPointF(mp.mapFromGlobal(gp.toPoint())), gp, Qt.MouseButton.LeftButton,
+                           Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+    mp.mousePressEvent(ev(QEvent.Type.MouseButtonPress, g))
+    mp.mouseMoveEvent(ev(QEvent.Type.MouseMove, g + QPointF(40, 30)))
+    mp.mouseReleaseEvent(ev(QEvent.Type.MouseButtonRelease, g + QPointF(40, 30)))
+    assert mp.pos() == start + QPoint(40, 30)
+    assert ctl.s["move_panel_pos"] == [mp.x(), mp.y()]

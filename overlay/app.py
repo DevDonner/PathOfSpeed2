@@ -35,6 +35,7 @@ from .guide import Guide, SeenStore, due_popups
 from .logparse import DEFAULT_LOG, parse
 from .settings import PANEL_TITLES, PANELS, Settings
 from .settings_ui import SettingsWindow
+from .move_panel import MoveBadge, MovePanel
 from .state import Change, GameState, act_of, is_town
 from .xp import advise
 
@@ -128,9 +129,12 @@ class Panel(QWidget):
         outer.addWidget(self.card)
         self.body = QVBoxLayout(self.card)
         self.body.setSpacing(2)
-        self.tag = self.label("")                      # panel name, move mode only
-        self.tag.hide()
-        self.body.addWidget(self.tag)
+        # Move mode outline + name: drawn on top, outside the layout, so the box keeps its real size.
+        self.badge = MoveBadge(self, PANEL_TITLES[name])
+
+    def resizeEvent(self, e) -> None:  # noqa: N802
+        super().resizeEvent(e)
+        self.badge.follow()
 
     def label(self, text: str = "", rich: bool = False, wrap: bool = False) -> QLabel:
         lab = QLabel(text)
@@ -281,6 +285,7 @@ class Controller(QObject):
         self.update_info: tuple[str, str] | None = None
         self.update_found.connect(self.on_update_found, Qt.ConnectionType.QueuedConnection)
         self.grid = GridOverlay(self)
+        self.move_panel = MovePanel(self)
         self.tick = QTimer(self, timeout=self.refresh_clock)
         self.tick.start(500)
         self.watch = QTimer(self, timeout=self.check_game)     # started by main() when it can detect the game
@@ -302,9 +307,8 @@ class Controller(QObject):
             c = QColor(b["bg"])
             alpha = max(b["bg_alpha"], 150) if self.move_mode else b["bg_alpha"]
             bg = f"rgba({c.red()}, {c.green()}, {c.blue()}, {alpha})"
-            if self.move_mode:
-                border = "2px dashed #e0b050"
-            elif not b["border"]:
+            # The border stays the same in move mode: a different width would change the box's size.
+            if not b["border"]:
                 border = "none"
             elif p.name == "popup":
                 border = "2px solid #e0b050"
@@ -315,9 +319,8 @@ class Controller(QObject):
                                  f" font-family: 'Segoe UI'; font-size: {self.fs(10, p.name)};}}")
             p.body.setContentsMargins(10, 6, 10, 6)
             p.setWindowOpacity(self.s["opacity"] / 100)
-            p.tag.setStyleSheet(f"color: #e0b050; font-size: {self.fs(8.5, p.name)}; font-weight: 600;")
-            p.tag.setText(f"{PANEL_TITLES[p.name].upper()} · drag · Shift = snap · Ctrl = move joined")
-            p.tag.setVisible(self.move_mode)
+            p.badge.setVisible(self.move_mode)
+            p.badge.follow()
         self.zone_label.setStyleSheet(f"font-size: {self.fs(13, 'header')}; font-weight: 700; color: #f0d9a0;")
         self.timer_label.setStyleSheet(f"font-size: {self.fs(22, 'header')}; font-weight: 700; color: #ffffff; font-family: Consolas;")
         self.sub_label.setStyleSheet(f"font-size: {self.fs(9, 'header')}; color: #b8b0a0;")
@@ -337,6 +340,8 @@ class Controller(QObject):
         self.render_all()
         self.update_visibility()
         self.update_grid()
+        if self.move_panel.isVisible():
+            self.move_panel.sync()
 
     def update_grid(self) -> None:
         if self.move_mode and self.s["grid_show"] and not self.hidden:  # move mode shows boxes even when dormant
@@ -350,6 +355,12 @@ class Controller(QObject):
                     p.raise_()
         else:
             self.grid.hide()
+        if self.move_mode and not self.hidden:
+            if not self.move_panel.isVisible():
+                self.move_panel.open()
+            self.move_panel.raise_()                    # above the grid
+        else:
+            self.move_panel.hide()
 
     def open_settings(self) -> None:
         if self.settings_window is not None and not self.settings_window.isVisible():
@@ -566,6 +577,7 @@ class Controller(QObject):
             if not self.move_mode and self.s["grid_show"]:
                 self.set_move_mode(True)          # the grid is only useful while moving boxes
             self.update_grid()
+            self.move_panel.sync()
         elif name == "move":
             self.set_move_mode(not self.move_mode)
         elif name == "settings":
@@ -932,8 +944,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.screenshot:
         def snap() -> None:
             wins = [p for p in ctl.p.values() if p.isVisible()]
-            if ctl.settings_window and ctl.settings_window.isVisible():
-                wins.append(ctl.settings_window)
+            for extra in (ctl.settings_window, ctl.move_panel):
+                if extra and extra.isVisible():
+                    wins.append(extra)
             box = QRect()
             for w in wins:
                 box = box.united(w.frameGeometry())

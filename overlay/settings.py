@@ -42,7 +42,8 @@ DEFAULTS: dict = {
     "gap": 6,
     "grid_show": False,         # draw the grid in move mode
     "grid_size": 40,
-    "grid_snap": "edges",       # "edges": box edges to lines, "center": box centre to lines, "off"
+    "grid_snap": "edges",
+    "move_panel_pos": None,     # where the move-mode panel was dragged to       # "edges": box edges to lines, "center": box centre to lines, "off"
     "xp_band_extra": 0,
     "log_path": None,           # Client.txt the player picked, when auto-detect found none
     "history_since": None,      # "YYYY-mm-dd HH:MM:SS": zone history reset point
