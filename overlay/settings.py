@@ -42,6 +42,7 @@ DEFAULTS: dict = {
     "grid_size": 40,
     "grid_snap": "edges",       # "edges": box edges to lines, "center": box centre to lines, "off"
     "xp_band_extra": 0,
+    "log_path": None,           # Client.txt the player picked, when auto-detect found none
     "history_since": None,      # "YYYY-mm-dd HH:MM:SS": zone history reset point
     "anchor": None,             # [x, y] of the default layout
     "positions": {},            # panel -> [x, y] top-left

@@ -277,3 +277,38 @@ def test_old_layout_moves_popup_under_tips_keeps_other_boxes(tmp_path, monkeypat
     finally:
         for p in c.p.values():
             p.close()
+
+
+# --- finding Client.txt, exe paths ---------------------------------------------------
+
+def test_resolve_log(tmp_path, monkeypatch):
+    from overlay import app as appmod
+    errors = []
+    monkeypatch.setattr(appmod, "show_error", errors.append)       # no modal dialogs in tests
+    s = Settings(tmp_path / "s.json")
+    log = tmp_path / "Client.txt"
+    log.write_text("x", encoding="utf-8")
+
+    assert appmod.resolve_log(log, s) == log                         # --log
+    assert appmod.resolve_log(tmp_path / "nope.txt", s) is None and errors   # --log missing: message, no crash
+    s["log_path"] = str(log)
+    monkeypatch.setattr(appmod, "DEFAULT_LOG", None)
+    assert appmod.resolve_log(None, s) == log                        # picked once before
+    s["log_path"] = None
+    errors.clear()
+    # v1.0.0 crashed here (None.exists()) when auto-detect found nothing
+    assert appmod.resolve_log(None, s, ask=False) is None and errors
+
+
+def test_exe_paths(tmp_path, monkeypatch):
+    import sys
+    from overlay import paths
+    exe_dir = tmp_path / "PathOfSpeed2"
+    (exe_dir / "_internal" / "data").mkdir(parents=True)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(exe_dir / "PathOfSpeed2.exe"))
+    monkeypatch.setattr(sys, "_MEIPASS", str(exe_dir / "_internal"), raising=False)
+    assert paths.app_dir() == exe_dir                                # settings live beside the exe
+    assert paths.data_dir() == exe_dir / "_internal" / "data"        # bundled copy
+    (exe_dir / "data").mkdir()
+    assert paths.data_dir() == exe_dir / "data"                      # editable copy beside the exe wins

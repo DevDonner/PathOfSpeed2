@@ -10,8 +10,9 @@ import yaml
 
 from .state import GameState, act_of, is_town
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data"
+from .paths import data_dir
+
+DATA = data_dir()
 
 
 @dataclass

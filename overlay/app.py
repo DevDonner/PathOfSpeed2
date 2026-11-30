@@ -38,8 +38,7 @@ from .settings_ui import SettingsWindow
 from .state import Change, GameState, act_of, is_town
 from .xp import advise
 
-ROOT = Path(__file__).resolve().parent.parent
-STATE_DIR = ROOT / "state"
+from .paths import STATE_DIR
 REPLAY_BYTES = 8 * 1024 * 1024   # on start, replay at most the last 8 MB of the log
 
 KIND_STYLE = {  # label, colour
@@ -745,9 +744,48 @@ def tray_icon() -> QIcon:
     return QIcon(pm)
 
 
+def show_error(text: str) -> None:
+    print(text, file=sys.stderr)
+    if QApplication.instance():                # the exe has no console: show it
+        from PySide6.QtWidgets import QMessageBox
+        QMessageBox.warning(None, "PathOfSpeed2", text)
+
+
+def resolve_log(cli: Path | None, settings: Settings, ask: bool = True) -> Path | None:
+    """Client.txt to follow: --log, else the one picked before, else auto-detected,
+    else ask the player to pick it once (remembered in settings)."""
+    if cli is not None:
+        if cli.is_file():
+            return cli
+        show_error(f"Client.txt not found at:\n{cli}")
+        return None
+    saved = settings["log_path"]
+    if saved and Path(saved).is_file():
+        return Path(saved)
+    if DEFAULT_LOG is not None:
+        return DEFAULT_LOG
+    if not ask:
+        show_error("Couldn't find Path of Exile 2's Client.txt. Pass --log or set POE2_LOG.")
+        return None
+    from PySide6.QtWidgets import QFileDialog, QMessageBox
+    QMessageBox.information(
+        None, "PathOfSpeed2",
+        "PathOfSpeed2 couldn't find Path of Exile 2's log file.\n\n"
+        "Please pick Client.txt. It's in the game folder, under logs, for example:\n"
+        r"...\steamapps\common\Path of Exile 2\logs\Client.txt")
+    picked, _ = QFileDialog.getOpenFileName(None, "Pick Path of Exile 2's Client.txt", "",
+                                            "Client.txt (Client.txt);;Text files (*.txt)")
+    if not picked:
+        show_error("No log file picked, so PathOfSpeed2 can't follow the game. Start it again to pick one.")
+        return None
+    settings["log_path"] = picked
+    settings.save()
+    return Path(picked)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="PathOfSpeed2: PoE2 campaign speedrun overlay")
-    ap.add_argument("--log", type=Path, default=DEFAULT_LOG)
+    ap.add_argument("--log", type=Path, default=None, help="Client.txt (default: auto-detect)")
     ap.add_argument("--no-hooks", action="store_true", help="don't install global hotkeys")
     ap.add_argument("--screenshot", type=Path, help="render all panels to a PNG after --after seconds, then exit")
     ap.add_argument("--after", type=float, default=2.0)
@@ -755,17 +793,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--demo", choices=["move", "popup", "settings"], help="testing: start in this mode")
     args = ap.parse_args(argv)
 
-    if not args.log.exists():
-        print(f"Client.txt not found: {args.log}\nPass --log with the right path.", file=sys.stderr)
-        return 1
-
     app = QApplication(sys.argv[:1])
     app.setQuitOnLastWindowClosed(False)       # closing Settings must not quit
+    app.setWindowIcon(tray_icon())
+    settings = Settings(args.settings)
+    log = resolve_log(args.log, settings, ask=not args.screenshot)
+    if log is None:
+        return 1
     guide, state = Guide(), GameState()
     seen = SeenStore(STATE_DIR / "popups_seen.json")
-    ctl = Controller(guide, state, seen, Settings(args.settings))
+    ctl = Controller(guide, state, seen, settings)
 
-    follower = LogFollower(args.log)
+    follower = LogFollower(log)
     for raw in follower.replay():   # rebuild current session state silently
         ctl.on_line(raw)
     ctl.apply_history_reset()

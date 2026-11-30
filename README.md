@@ -24,11 +24,28 @@ You use it at your own risk, as with any third-party tool. It is not affiliated 
 ## Requirements
 
 - Windows 10 or 11
-- [Python 3.10 or newer](https://www.python.org/downloads/) (tick "Add python.exe to PATH" when installing)
 - Path of Exile 2 set to **Windowed Fullscreen** or **Windowed**
   (an overlay can't draw over exclusive fullscreen)
 
 ## Install and run
+
+### The easy way: PathOfSpeed2.exe (no Python needed)
+
+1. Go to [**Releases**](https://github.com/DevDonner/PathOfSpeed2/releases/latest) and download
+   `PathOfSpeed2-v…-windows.zip`.
+2. Unzip it anywhere, for example your Desktop or Documents.
+3. Double-click **`PathOfSpeed2.exe`**.
+
+The first time, Windows may show *"Windows protected your PC"*. That happens because the exe isn't
+code-signed (signing costs money every year), not because anything is wrong. Click **More info**,
+then **Run anyway**. The full source is in this repository if you'd like to check it or build the exe yourself.
+
+There's no installer. PathOfSpeed2 doesn't add itself to Windows startup, doesn't touch the
+registry, and keeps its settings in a `state` folder next to the exe. To uninstall, delete the folder.
+
+### With Python (run.bat or a terminal)
+
+You need [Python 3.10 or newer](https://www.python.org/downloads/); tick "Add python.exe to PATH" when installing.
 
 1. Download this repository: green **Code** button, then **Download ZIP**. Unzip it anywhere.
 2. Double-click **`run.bat`**. The first time, it installs what it needs (PySide6 and PyYAML).
@@ -42,10 +59,14 @@ pip install -r requirements.txt
 python -m overlay
 ```
 
-PathOfSpeed2 finds the game's log by itself (Steam libraries on any drive, or the standalone
-client). If it can't, point it at the file:
+### Finding the game's log
+
+PathOfSpeed2 finds the game's log by itself, in Steam libraries on any drive or the standalone
+client. If it can't, it asks you to pick `Client.txt` once and remembers your choice. You can also
+pass the path when starting it:
 
 ```
+PathOfSpeed2.exe --log "D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt"
 python -m overlay --log "D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt"
 ```
 
@@ -141,7 +162,8 @@ python tools/validate_guide.py
 |---|---|
 | Overlay doesn't show over the game | Set the game to Windowed Fullscreen |
 | Hotkeys do nothing in game | If you run the game as administrator, run PathOfSpeed2 as administrator too |
-| "Couldn't find Client.txt" | Use `--log` or `POE2_LOG` (see [Install and run](#install-and-run)) |
+| "Couldn't find Client.txt" | Pick the file when asked, or use `--log` / `POE2_LOG` (see [Finding the game's log](#finding-the-games-log)) |
+| "Windows protected your PC" | The exe isn't code-signed. Click **More info**, then **Run anyway** |
 | Level shows `?` | Normal after a relog; it clears at your next level-up |
 | Boxes off-screen after a monitor change | *Settings > Layout > Snap all back together* |
 
@@ -158,6 +180,13 @@ python -m pytest tests            # logic + headless UI tests (Qt offscreen)
 python tools/validate_guide.py    # guide data vs. game zone IDs and your log
 python tools/logdump.py --replay  # print parsed log events, for exploring what the log contains
 python -m overlay --screenshot out.png --demo move   # render the boxes to a PNG
+```
+
+Building the exe and the release ZIP:
+
+```
+pip install pyinstaller
+python packaging/build.py     # -> dist/PathOfSpeed2/PathOfSpeed2.exe and dist/PathOfSpeed2-v<version>-windows.zip
 ```
 
 The code is in `overlay/`:
