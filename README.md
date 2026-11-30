@@ -7,6 +7,8 @@ A campaign speedrun overlay for **Path of Exile 2**. While you play, it shows:
 - a **clear-or-skip** call based on your level versus the area level
 - **popups** at key moments, such as "Level 28: go do your Ascendancy"
 
+**[Download](https://github.com/DevDonner/PathOfSpeed2/releases/latest)** · **[Website](https://devdonner.com/lab/pathofspeed2)**
+
 ![PathOfSpeed2 overlay](docs/screenshot.png)
 
 > **Status:** in testing. Acts 1-4 data is for patch 0.5.5. Path of Exile 2 1.0 (December 11, 2026)
