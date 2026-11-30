@@ -114,6 +114,20 @@ def game_running() -> bool:
     return bool(user32.FindWindowW(GAME_CLASS, GAME_TITLE))
 
 
+user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+kernel32.GetCurrentProcessId.restype = wintypes.DWORD
+
+
+def own_window_focused() -> bool:
+    """True when the window in front is one of ours (settings, move panel)."""
+    pid = wintypes.DWORD()
+    hwnd = user32.GetForegroundWindow()
+    if not hwnd:
+        return False
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    return pid.value == kernel32.GetCurrentProcessId()
+
+
 def game_focused() -> bool:
     hwnd = user32.GetForegroundWindow()
     return bool(hwnd) and foreground_title() == GAME_TITLE and window_class(hwnd) == GAME_CLASS

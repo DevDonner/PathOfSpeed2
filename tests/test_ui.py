@@ -508,3 +508,57 @@ def test_move_panel_drag_by_title_saves_position(ctl):
     mp.mouseReleaseEvent(ev(QEvent.Type.MouseButtonRelease, g + QPointF(40, 30)))
     assert mp.pos() == start + QPoint(40, 30)
     assert ctl.s["move_panel_pos"] == [mp.x(), mp.y()]
+
+
+# --- width changes, app-specific hotkeys, saved history ----------------------------------
+
+def test_width_change_moves_joined_box_beside_it(ctl):
+    ctl.dock_all()
+    app.processEvents()
+    header, history = ctl.p["header"], ctl.p["history"]
+    assert history.x() == header.x() + header.width() + ctl.s["gap"]
+    ctl.s.box("header")["width"] = 520
+    ctl.settings_changed()
+    app.processEvents()
+    assert header.width() == 520
+    assert history.x() == header.x() + 520 + ctl.s["gap"]                       # moved, gap kept
+    assert ctl.p["level"].x() == history.x()                                    # and the box under it
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows hooks")
+def test_hotkeys_only_in_game_or_overlay_windows(ctl, monkeypatch):
+    from overlay import winapi
+    fired = []
+    focus = {"game": False, "own": False}
+    monkeypatch.setattr(winapi, "game_focused", lambda: focus["game"])
+    monkeypatch.setattr(winapi, "own_window_focused", lambda: focus["own"])
+    monkeypatch.setattr(winapi, "_down", lambda vk: vk in (winapi.VK_CONTROL, winapi.VK_MENU, winapi.VK_LMENU))
+    monkeypatch.setattr(winapi.user32, "CallNextHookEx", lambda *a: 0)
+    h = winapi.Hooks(on_hotkey=fired.append, on_scroll=lambda d: None, hotkeys={0x54: "tips"},
+                     scroll_enabled=lambda: False,
+                     active=lambda: not ctl.dormant and (winapi.game_focused() or winapi.own_window_focused()))
+    kb = winapi.KBDLLHOOKSTRUCT(vkCode=0x54)
+
+    def press_t():
+        return h._keyboard(0, winapi.WM_KEYDOWN, ctypes.addressof(kb))
+    assert press_t() == 0 and fired == []          # another program in front: passed through untouched
+    focus["game"] = True
+    assert press_t() == 1 and fired == ["tips"]    # game in front: overlay hotkey
+    focus["game"], focus["own"] = False, True
+    assert press_t() == 1 and fired == ["tips", "tips"]   # settings / move panel in front
+
+
+def test_history_saved_on_zone_change(tmp_path):
+    from overlay.state import HistoryStore
+    store = HistoryStore(tmp_path / "history.json")
+    c = Controller(Guide(), GameState(), SeenStore(tmp_path / "seen.json"), Settings(tmp_path / "s.json"), store)
+    c.live = True
+    for raw in enter("07:00:00", "G1_1", "1", 1, "The Riverbank") + enter("07:05:00", "G1_2", "2", 3, "Clearfell"):
+        c.on_line(raw)
+    assert [v.zone_id for v in store.load()] == ["g1_1", "g1_2"]
+    c.reset_history()
+    assert [v.zone_id for v in store.load()] == ["g1_2"]
+    for p in c.p.values():
+        p.close()
+    c.grid.close()
+    c.move_panel.close()

@@ -36,7 +36,7 @@ from .logparse import DEFAULT_LOG, parse
 from .settings import PANEL_TITLES, PANELS, Settings
 from .settings_ui import SettingsWindow
 from .move_panel import MoveBadge, MovePanel
-from .state import Change, GameState, act_of, is_town
+from .state import Change, GameState, HistoryStore, act_of, is_town
 from .xp import advise
 
 from .paths import STATE_DIR
@@ -233,9 +233,11 @@ class Controller(QObject):
     dormant_changed = Signal(bool)
     update_found = Signal(str, str)    # tag, release URL; emitted from the update-check thread
 
-    def __init__(self, guide: Guide, state: GameState, seen: SeenStore, settings: Settings) -> None:
+    def __init__(self, guide: Guide, state: GameState, seen: SeenStore, settings: Settings,
+                 history: HistoryStore | None = None) -> None:
         super().__init__()
         self.guide, self.state, self.seen, self.s = guide, state, seen, settings
+        self.history = history          # None: don't keep history between runs (tests)
         self.history_offset = 0
         self.tips_expanded = True
         self.tips_shown_at: datetime | None = None
@@ -402,7 +404,15 @@ class Controller(QObject):
         self.s.save()
         self.state.trim_before(now)
         self.history_offset = 0
+        self.save_history()
         self.render_all()
+
+    def save_history(self) -> None:
+        if self.history is not None:
+            try:
+                self.history.save(self.state.visits)
+            except OSError:
+                pass                     # e.g. disk full: the overlay keeps working
 
     def apply_history_reset(self) -> None:
         """After replaying the log on start, re-apply a saved reset point."""
@@ -608,6 +618,8 @@ class Controller(QObject):
             return
         change = self.state.feed(ev)
         if change and self.live:
+            if change.kind in ("zone", "death", "session"):
+                self.save_history()
             self.on_change(change)
 
     def on_change(self, c: Change) -> None:
@@ -690,8 +702,9 @@ class Controller(QObject):
             total = self.state.zone_total_seconds(cur.zone_id, now)
             if total - cur.seconds(now) > 1:
                 bits.append(f"zone total {fmt_dur(total)}")
-            if self.state.visits:
-                bits.append(f"session {fmt_dur((now - self.state.visits[0].start).total_seconds())}")
+            session = self.state.session_visits()
+            if session:
+                bits.append(f"session {fmt_dur((now - session[0].start).total_seconds())}")
             self.sub_label.setText("  ·  ".join(bits))
         self.p["header"].fit()
 
@@ -906,12 +919,16 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     state = GameState()
     seen = SeenStore(STATE_DIR / "popups_seen.json")
-    ctl = Controller(guide, state, seen, settings)
+    history = None if args.screenshot else HistoryStore(STATE_DIR / "history.json")
+    ctl = Controller(guide, state, seen, settings, history)
 
     follower = LogFollower(log)
     for raw in follower.replay():   # rebuild current session state silently
         ctl.on_line(raw)
+    if history is not None:
+        state.merge_saved(history.load())   # earlier sessions, from before the replayed log
     ctl.apply_history_reset()
+    ctl.save_history()
     ctl.live = True
     if state.current:
         ctl.tips_shown_at = datetime.now()
@@ -942,7 +959,9 @@ def main(argv: list[str] | None = None) -> int:
             hotkeys={0x54: "tips", 0x4D: "move", 0x4F: "toggle", 0x51: "quit", 0x53: "settings",
                      0x47: "grid"},  # T M O Q S G
             scroll_enabled=lambda: ctl.p["history"].isVisible() and (winapi.game_focused() or ctl.move_mode),
-            active=lambda: not ctl.dormant,
+            # Only while the game (or one of the overlay's own windows) is in front:
+            # in any other program Ctrl+Alt+letter goes to that program untouched.
+            active=lambda: not ctl.dormant and (winapi.game_focused() or winapi.own_window_focused()),
         )
         hooks.install()
         app.aboutToQuit.connect(hooks.uninstall)

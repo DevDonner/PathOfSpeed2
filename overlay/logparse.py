@@ -66,6 +66,8 @@ RULES: list[tuple[str, re.Pattern[str]]] = [
     ("passive_unallocated", re.compile(r"^Successfully unallocated passive skill id: (?P<id>[^,]+), name: (?P<name>.*)$")),
     ("reward", re.compile(r"^: (?P<character>\S+) has received (?P<reward>.+?)\.?$")),
     ("afk", re.compile(r"^: AFK mode is now (?P<state>ON|OFF)")),
+    # Another player arriving or leaving: a name that is certainly not yours.
+    ("area_join", re.compile(r"^: (?P<character>\S+) has (?P<action>joined|left) the area")),
     ("system", re.compile(r"^: (?P<text>.+)$")),
     # Connecting to the login server = game start or back from character select.
     ("login", re.compile(r"^Async connecting to (?P<server>\S*login\S*)")),

@@ -109,6 +109,10 @@ turn this off in *Settings > General*.
 | Ctrl+Alt+O | Hide or show the whole overlay |
 | Ctrl+Alt+Q | Quit |
 
+The hotkeys only work while Path of Exile 2 (or the overlay's own settings or move panel) is the
+active window. In any other program, Ctrl+Alt+letter goes to that program as normal. The tray icon
+works everywhere.
+
 Use the **left** Alt key for these. AltGr (right Alt on many European keyboards) types characters such as `@`, so it never triggers a hotkey.
 
 The overlay is click-through: your mouse goes straight to the game except in move mode.
@@ -131,7 +135,11 @@ There are five separate boxes: zone timer, zone tips, zone history, clear-or-ski
 
 A new row starts each time you enter a zone. Dying or reloading a checkpoint in the same instance
 continues the same row and counts the death (shown as `x2`). Towns and hideouts are grey.
-*Settings > History* can reset the history.
+
+The history is kept: closing the overlay or restarting the game doesn't clear it. A zone you were in
+when the game closed ends at the game's last activity, so time away isn't counted. The *session*
+time and *zone total* in the timer box count from when you last started the game.
+*Settings > History* resets the history.
 
 ### Clear or skip
 
@@ -145,10 +153,21 @@ The box shows that range and gives one of two calls:
 This is the long-standing Path of Exile formula. Community guides say PoE2 uses it too, but GGG
 hasn't confirmed it officially. You can widen or narrow the range in settings.
 
-### Character level after a relog
+### Your character, not your party's
 
-The log never says which character you logged in with. After a relog the level shows as `23?`,
-and level-based popups wait until your next level-up confirms it.
+The game's log never says which character you're playing, not when you log in and not when you
+enter a zone. It only names a character when one levels up or dies, and in a party those lines can
+be about your party members. So PathOfSpeed2:
+
+- learns your character from your level-ups, and after that ignores level-ups and deaths for any
+  other name until you log in again;
+- ignores players it knows aren't you: anyone the log shows joining or leaving your area, and
+  anyone writing in party chat.
+
+After a relog the level shows as `23?`, and level-based popups wait until your next level-up
+confirms it. One case it can't tell apart: right after a relog, if a party member who was already
+in your area levels up before you do, the overlay follows them until your own next level-up after
+the next login. Solo play is never affected.
 
 ## The guide data
 
@@ -195,8 +214,9 @@ python tools/validate_guide.py
 
 ## Privacy
 
-Everything stays on your PC. PathOfSpeed2 reads `Client.txt` and writes only its own settings
-and the list of popups you've seen: in `%APPDATA%\PathOfSpeed2` when installed, or in the `state`
+Everything stays on your PC. PathOfSpeed2 reads `Client.txt` and writes only its own settings,
+your zone history (`history.json`: zone names, times and death counts, no character names) and the
+list of popups you've seen: in `%APPDATA%\PathOfSpeed2` when installed, or in the `state`
 folder of a portable copy or a source checkout.
 
 It makes one network request: at startup it asks GitHub's public API for the latest release
@@ -229,13 +249,15 @@ The code is in `overlay/`:
 | File | What it does |
 |---|---|
 | `logparse.py` | Parses the log and finds `Client.txt` |
-| `state.py` | Tracks zones, timers, level and deaths |
+| `state.py` | Tracks zones, timers, level and deaths; saves the zone history |
 | `guide.py` | Loads tips and decides which popups fire |
 | `xp.py` | Makes the clear-or-skip call |
-| `layout.py` | Snapping and grid maths |
+| `layout.py` | Snapping, grid maths, keeping joined boxes together when one resizes |
 | `app.py` | The boxes |
 | `settings_ui.py` | The settings window |
-| `winapi.py` | Hotkey hooks; they only observe input |
+| `move_panel.py` | Move mode: the instructions/grid panel and the box outlines |
+| `update.py` | The once-at-startup check for a newer release |
+| `winapi.py` | Hotkey hooks (they only observe input), game window detection |
 
 ## Credits
 

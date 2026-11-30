@@ -83,3 +83,17 @@ def test_grid_lines():
 def test_snap_grid_beats_far_box_edges():
     x, y = layout.snap((1013, 507, 300, 100), [], dist=16, gap=6, grid=(40, "edges", 0, 0))
     assert (x, y) == (1020, 500)
+
+
+def test_push_on_width_change_moves_the_box_beside():
+    from overlay.layout import push
+    gap = 6
+    a_old = (0, 0, 400, 100)
+    rects = {"right": (406, 0, 270, 80), "right2": (682, 0, 100, 50), "below": (0, 106, 400, 50),
+             "far": (2000, 0, 50, 50)}
+    moves = push("a", a_old, (0, 0, 450, 100), rects, gap)
+    assert moves == {"right": (456, 0), "right2": (732, 0)}                      # chain to the right, gap kept
+    moves = push("a", a_old, (0, 0, 350, 100), rects, gap)
+    assert moves["right"] == (356, 0)                                            # narrower: pulled in
+    moves = push("a", a_old, (0, 0, 450, 130), rects, gap)
+    assert moves["right"] == (456, 0) and moves["below"] == (0, 136)            # both at once

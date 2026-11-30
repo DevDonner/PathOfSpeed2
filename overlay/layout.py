@@ -92,21 +92,44 @@ def followers(old: Rect, rects: dict[str, Rect], gap: int, below: bool) -> list[
     return out
 
 
-def push(name: str, old: Rect, new: Rect, rects: dict[str, Rect], gap: int) -> dict[str, tuple[int, int]]:
-    """A panel changed from old to new. Move the chain joined under it (or over it, if it
-    grows upward) so the gap is kept. Returns new top-lefts for the panels that move."""
-    moves: dict[str, tuple[int, int]] = {}
-    rects = dict(rects)
-    rects.pop(name, None)
-    below = old[1] == new[1]                       # top edge stayed: grew/shrank downward
-    dy = (new[1] + new[3]) - (old[1] + old[3]) if below else new[1] - old[1]
-    if dy == 0:
-        return moves
-    todo = [old]
+def side_followers(old: Rect, rects: dict[str, Rect], gap: int, right: bool) -> list[str]:
+    """Panels joined to the right (right=True) or left side of the old rect."""
+    x, y, w, h = old
+    out = []
+    for name, (rx, ry, rw, rh) in rects.items():
+        if not _overlap(y, y + h, ry, ry + rh):
+            continue
+        if right and abs(x + w + gap - rx) <= TOL:
+            out.append(name)
+        if not right and abs(rx + rw + gap - x) <= TOL:
+            out.append(name)
+    return out
+
+
+def _chain(old: Rect, rects: dict[str, Rect], find) -> list[str]:
+    rects, out, todo = dict(rects), [], [old]
     while todo:
         o = todo.pop()
-        for f in followers(o, rects, gap, below):
-            fx, fy, fw, fh = rects.pop(f)
-            moves[f] = (fx, fy + dy)
-            todo.append((fx, fy, fw, fh))
-    return moves
+        for f in find(o, rects):
+            todo.append(rects.pop(f))
+            out.append(f)
+    return out
+
+
+def push(name: str, old: Rect, new: Rect, rects: dict[str, Rect], gap: int) -> dict[str, tuple[int, int]]:
+    """A panel changed from old to new. Keep the gaps: the chain joined under it (or over
+    it, if it grew upward) moves by the height change, and the chain joined beside it
+    (right, or left if it grew leftward) by the width change. Returns new top-lefts."""
+    rects = {n: r for n, r in rects.items() if n != name}
+    shift: dict[str, list[int]] = {}
+    down = old[1] == new[1]                        # top edge stayed: grew/shrank downward
+    dy = (new[1] + new[3]) - (old[1] + old[3]) if down else new[1] - old[1]
+    if dy:
+        for f in _chain(old, rects, lambda o, rs: followers(o, rs, gap, down)):
+            shift.setdefault(f, [0, 0])[1] += dy
+    right = old[0] == new[0]                       # left edge stayed: grew/shrank rightward
+    dx = (new[0] + new[2]) - (old[0] + old[2]) if right else new[0] - old[0]
+    if dx:
+        for f in _chain(old, rects, lambda o, rs: side_followers(o, rs, gap, right)):
+            shift.setdefault(f, [0, 0])[0] += dx
+    return {n: (rects[n][0] + d[0], rects[n][1] + d[1]) for n, d in shift.items()}

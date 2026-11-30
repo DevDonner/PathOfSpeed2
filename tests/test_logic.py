@@ -74,12 +74,18 @@ def test_zone_visits_names_and_reload():
     assert s.zone_total_seconds("g1_4", datetime(2026, 11, 30, 7, 52)) == 647 + 60
 
 
-def test_session_start_clears_history():
+def test_game_restart_keeps_history():
     s = GameState()
     feed(s, enter("07:00:00", "G1_4", "1"))
     feed(s, [line("07:01:00", I, ": me (Warrior) is now level 9")])
+    feed(s, [line("07:20:00", I, "[WINDOW] Lost focus")])                   # game's last line before closing
     feed(s, ["2026/11/30 08:00:00 ***** LOG FILE OPENING *****"])
-    assert s.visits == [] and s.level == 9 and s.level_stale  # remembered, but unconfirmed
+    assert len(s.visits) == 1 and s.level == 9 and s.level_stale             # kept; level unconfirmed
+    assert s.visits[0].end == datetime(2026, 11, 30, 7, 20)                  # ends at last activity, not at restart
+    assert s.session_visits() == []
+    feed(s, enter("08:01:00", "G1_5", "2"))
+    assert [v.zone_id for v in s.session_visits()] == ["g1_5"] and len(s.visits) == 2
+    assert s.zone_total_seconds("g1_4", datetime(2026, 11, 30, 9)) == 0        # totals are per session
 
 
 def test_relog_marks_level_unconfirmed(tmp_path):
@@ -147,3 +153,80 @@ def test_log_detection_env_and_steam_library(tmp_path, monkeypatch):
     (steam / "steamapps" / "libraryfolders.vdf").write_text(
         '"libraryfolders"\n{\n "1"\n {\n  "path"  "' + str(lib).replace("\\", "\\\\") + '"\n }\n}', encoding="utf-8")
     assert logparse._steam_libraries(steam) == [lib]
+
+
+# --- only your own character ------------------------------------------------------
+
+def test_other_players_are_ignored():
+    s = GameState()
+    feed(s, enter("07:00:00", "G1_4", "1"))
+    feed(s, [line("07:00:30", I, ": PartyPal has joined the area.")])
+    feed(s, [line("07:01:00", I, ": PartyPal (Monk) is now level 30")])        # known other player
+    assert s.level is None and s.character is None
+    feed(s, [line("07:02:00", I, ": me (Warrior) is now level 9")])
+    assert s.character == "me" and s.level == 9
+    feed(s, [line("07:03:00", I, ": Stranger (Ranger) is now level 40")])      # not you: you're "me" now
+    assert s.level == 9
+    feed(s, [line("07:04:00", I, ": Stranger has been slain."),
+             line("07:04:01", I, ": PartyPal has been slain.")])
+    assert s.current.deaths == 0
+    feed(s, [line("07:05:00", I, ": me has been slain.")])
+    assert s.current.deaths == 1
+    feed(s, [line("07:06:00", I, "%ChatFriend: go go")])                      # party chat sender
+    assert "ChatFriend" in s.others
+
+
+def test_new_character_after_relog_is_followed():
+    s = GameState()
+    feed(s, [line("07:00:00", I, ": me (Warrior) is now level 9")])
+    feed(s, [line("07:10:00", I, "Async connecting to sjc.login.pathofexile2.com:21269")])
+    feed(s, [line("07:11:00", I, ": alt (Witch) is now level 3")])            # logged in on another character
+    assert s.character == "alt" and s.level == 3 and not s.level_stale
+
+
+def test_no_character_names_in_saved_history(tmp_path):
+    from overlay.state import HistoryStore
+    s = GameState()
+    feed(s, enter("07:00:00", "G1_4", "1") + [line("07:00:30", I, ": PartyPal has joined the area."),
+                                             line("07:01:00", I, ": Myself (Warrior) is now level 9")])
+    HistoryStore(tmp_path / "h.json").save(s.visits)
+    text = (tmp_path / "h.json").read_text(encoding="utf-8")
+    assert "PartyPal" not in text and "Myself" not in text
+
+
+# --- history kept between runs -------------------------------------------------------
+
+def test_history_store_round_trip_and_merge(tmp_path):
+    from overlay.state import HistoryStore
+    store = HistoryStore(tmp_path / "history.json")
+    old = GameState()
+    feed(old, enter("06:00:00", "G1_2", "9") + scene("06:00:00", "Clearfell") + enter("06:10:00", "G1_3", "8"))
+    feed(old, [line("06:12:00", I, ": me has been slain.")])
+    store.save(old.visits)
+
+    # next run: the log replay only covers a later session
+    new = GameState()
+    feed(new, ["2026/11/30 07:00:00 ***** LOG FILE OPENING *****"] + enter("07:00:05", "G1_4", "1"))
+    new.merge_saved(store.load())
+    assert [v.zone_id for v in new.visits] == ["g1_2", "g1_3", "g1_4"]
+    assert new.visits[0].name == "Clearfell" and new.visits[1].deaths == 1
+    assert new.visits[1].end == datetime(2026, 11, 30, 7, 0, 5)                # open visit closed at the next one
+    assert [v.zone_id for v in new.session_visits()] == ["g1_4"]
+
+
+def test_merge_prefers_the_log_where_both_cover_the_same_time(tmp_path):
+    from overlay.state import HistoryStore
+    store = HistoryStore(tmp_path / "history.json")
+    s = GameState()
+    feed(s, enter("06:00:00", "G1_2", "9") + enter("06:10:00", "G1_3", "8"))
+    store.save(s.visits)
+    again = GameState()                                   # the replay covers the same visits
+    feed(again, enter("06:00:00", "G1_2", "9") + enter("06:10:00", "G1_3", "8"))
+    again.merge_saved(store.load())
+    assert [v.zone_id for v in again.visits] == ["g1_2", "g1_3"]                # no duplicates
+
+
+def test_history_store_survives_garbage(tmp_path):
+    from overlay.state import HistoryStore
+    (tmp_path / "history.json").write_text("{nope", encoding="utf-8")
+    assert HistoryStore(tmp_path / "history.json").load() == []
