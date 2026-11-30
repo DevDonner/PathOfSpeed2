@@ -226,6 +226,7 @@ class GridOverlay(QWidget):
 class Controller(QObject):
     hotkey = Signal(str)
     scrolled = Signal(int)
+    dormant_changed = Signal(bool)
 
     def __init__(self, guide: Guide, state: GameState, seen: SeenStore, settings: Settings) -> None:
         super().__init__()
@@ -236,6 +237,8 @@ class Controller(QObject):
         self.move_mode = False
         self.hidden = False
         self.live = False
+        self.dormant = False       # Path of Exile 2 isn't running: everything hidden and idle
+        self.game_running = None   # callable -> bool, set by main() on Windows
         self._drag = None
         self._settling = False     # True while positions are set programmatically
         self.popup_texts: list[str] = []
@@ -277,6 +280,8 @@ class Controller(QObject):
         self.grid = GridOverlay(self)
         self.tick = QTimer(self, timeout=self.refresh_clock)
         self.tick.start(500)
+        self.watch = QTimer(self, timeout=self.check_game)     # started by main() when it can detect the game
+        self._auto_collapse_was = self.s["tips_auto_collapse"]
         self.hotkey.connect(self.on_hotkey, Qt.ConnectionType.QueuedConnection)
         self.scrolled.connect(self.on_scroll, Qt.ConnectionType.QueuedConnection)
 
@@ -318,6 +323,12 @@ class Controller(QObject):
         self.popup_label.setStyleSheet(f"color: #ffe7a8; font-size: {self.fs(11, 'popup')}; font-weight: 600;")
 
     def settings_changed(self) -> None:
+        auto = self.s["tips_auto_collapse"]
+        if self._auto_collapse_was and not auto and not self.tips_expanded:
+            self.tips_expanded = True                  # auto-collapse turned off: show the tips again
+            self.tips_shown_at = datetime.now()
+        self._auto_collapse_was = auto
+        self.check_game()
         self.apply_style()
         self.history_offset = min(self.history_offset, self._max_offset())
         self.render_all()
@@ -325,7 +336,7 @@ class Controller(QObject):
         self.update_grid()
 
     def update_grid(self) -> None:
-        if self.move_mode and self.s["grid_show"] and not self.hidden:
+        if self.move_mode and self.s["grid_show"] and not self.hidden:  # move mode shows boxes even when dormant
             hp = self.p["header"]
             scr = QGuiApplication.screenAt(hp.geometry().center()) or QGuiApplication.primaryScreen()
             self.grid.cover(scr)
@@ -368,8 +379,28 @@ class Controller(QObject):
         self.seen.path.unlink(missing_ok=True)
 
     # ----- visibility / positions --------------------------------------------
+    def check_game(self) -> None:
+        """Go dormant while Path of Exile 2 isn't running; wake up when it starts."""
+        if self.game_running is None:
+            return
+        dormant = bool(self.s["hide_without_game"]) and not self.game_running()
+        if dormant == self.dormant:
+            return
+        self.dormant = dormant
+        if dormant:
+            self.tick.stop()
+            self.popup_texts.clear()
+        else:
+            self.tick.start(500)
+            self.render_all()
+        self.update_visibility()
+        self.update_grid()
+        self.dormant_changed.emit(dormant)
+
     def wanted(self, name: str) -> bool:
         if self.hidden or not self.s.box(name)["show"]:
+            return False
+        if self.dormant and not self.move_mode:
             return False
         if name == "popup":
             return bool(self.popup_texts) or self.move_mode
@@ -838,11 +869,24 @@ def main(argv: list[str] | None = None) -> int:
             hotkeys={0x54: "tips", 0x4D: "move", 0x4F: "toggle", 0x51: "quit", 0x53: "settings",
                      0x47: "grid"},  # T M O Q S G
             scroll_enabled=lambda: ctl.p["history"].isVisible() and (winapi.game_focused() or ctl.move_mode),
+            active=lambda: not ctl.dormant,
         )
         hooks.install()
         app.aboutToQuit.connect(hooks.uninstall)
         topmost = QTimer(ctl, timeout=ctl.raise_all)
         topmost.start(3000)
+
+    if sys.platform == "win32" and not args.screenshot:
+        from . import winapi
+        ctl.game_running = winapi.game_running
+
+        def on_dormant(d: bool) -> None:
+            follower.timer.setInterval(2000 if d else 200)   # barely any work while the game is closed
+            if not args.screenshot:
+                ctl._tray.setToolTip("PathOfSpeed2 - waiting for Path of Exile 2" if d else "PathOfSpeed2")
+        ctl.dormant_changed.connect(on_dormant)
+        ctl.check_game()                                    # start hidden if the game isn't open yet
+        ctl.watch.start(2000)
 
     ctl.update_visibility()
     if args.demo == "move":

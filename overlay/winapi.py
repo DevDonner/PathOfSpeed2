@@ -66,6 +66,15 @@ def foreground_title() -> str:
     return buf.value
 
 
+user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+user32.FindWindowW.restype = wintypes.HWND
+
+
+def game_running() -> bool:
+    """True while a Path of Exile 2 window exists (also when minimised). A read-only lookup."""
+    return bool(user32.FindWindowW(None, GAME_TITLE))
+
+
 def game_focused() -> bool:
     return foreground_title() == GAME_TITLE
 
@@ -80,8 +89,10 @@ class Hooks:
     thread, whose event loop pumps the hook messages), so they must return quickly."""
 
     def __init__(self, on_hotkey: Callable[[str], None], on_scroll: Callable[[int], None],
-                 hotkeys: dict[int, str], scroll_enabled: Callable[[], bool]) -> None:
+                 hotkeys: dict[int, str], scroll_enabled: Callable[[], bool],
+                 active: Callable[[], bool] = lambda: True) -> None:
         self.on_hotkey, self.on_scroll = on_hotkey, on_scroll
+        self.active = active              # False while dormant: every key passes straight through
         self.hotkeys = hotkeys            # virtual key -> name, used with Ctrl+Alt
         self.scroll_enabled = scroll_enabled
         self._kb = self._ms = None
@@ -106,7 +117,7 @@ class Hooks:
         if code == 0 and wparam in (WM_KEYDOWN, WM_SYSKEYDOWN):
             kb = ctypes.cast(lparam, ctypes.POINTER(KBDLLHOOKSTRUCT)).contents
             name = self.hotkeys.get(kb.vkCode)
-            if name and _down(VK_CONTROL) and _down(VK_MENU):
+            if name and _down(VK_CONTROL) and _down(VK_MENU) and self.active():
                 try:
                     self.on_hotkey(name)
                 except Exception as e:  # never let an exception escape a hook

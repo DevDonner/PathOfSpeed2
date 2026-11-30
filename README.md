@@ -77,6 +77,10 @@ or set the `POE2_LOG` environment variable to that path.
 Start it before or after the game. It rebuilds your current session from the log, then follows along live.
 A gold **Q** icon sits in the system tray: double-click it for settings, right-click for the menu.
 
+While Path of Exile 2 isn't running, the overlay hides and stays idle: no boxes, no ticking clock,
+and the Ctrl+Alt hotkeys pass through to other programs. It wakes up when the game starts. You can
+turn this off in *Settings > General*.
+
 | Keys | Action |
 |---|---|
 | Alt + mouse wheel | Scroll the zone history (wheel down = older zones). Only while PoE2 is the active window |
@@ -101,7 +105,7 @@ There are five separate boxes: zone timer, zone tips, zone history, clear-or-ski
 - **Styling them:** each box has its own settings tab for show/hide, width, text size,
   background colour and opacity, and border.
 - **Tips:** they collapse 45 seconds after you enter a zone. You can turn that off to keep
-  them open, and filter which kinds of tip you see.
+  them open (turning it off also shows the tips straight away), and filter which kinds of tip you see.
 
 ### Zone timer and history
 

@@ -29,6 +29,7 @@ DEFAULTS: dict = {
     "font_scale": 100,          # %, global text size (each box has its own % on top)
     "opacity": 100,             # %, whole overlay incl. text
     "boxes": {p: _box(p) for p in PANELS},
+    "hide_without_game": True,  # hide and go dormant while Path of Exile 2 isn't running
     "tips_auto_collapse": True,
     "tips_collapse_seconds": 45,
     "tip_kinds": {k: True for k in KINDS},

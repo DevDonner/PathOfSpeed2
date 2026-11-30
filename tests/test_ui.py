@@ -312,3 +312,68 @@ def test_exe_paths(tmp_path, monkeypatch):
     assert paths.data_dir() == exe_dir / "_internal" / "data"        # bundled copy
     (exe_dir / "data").mkdir()
     assert paths.data_dir() == exe_dir / "data"                      # editable copy beside the exe wins
+
+
+# --- tips toggle, dormant mode ------------------------------------------------------
+
+def test_turning_auto_collapse_off_shows_tips(ctl):
+    press(ctl, "tips")                                   # collapsed (by hand or by the timer)
+    assert not ctl.tips_expanded
+    ctl.s["tips_auto_collapse"] = False
+    ctl.settings_changed()
+    assert ctl.tips_expanded and "tips hidden" not in ctl.tips_label.text()
+    press(ctl, "tips")                                   # Ctrl+Alt+T still collapses by hand
+    ctl.settings_changed()                               # ...and an unrelated change doesn't undo that
+    assert not ctl.tips_expanded
+
+
+def test_dormant_while_game_closed(ctl):
+    running = [True]
+    ctl.game_running = lambda: running[0]
+    changes = []
+    ctl.dormant_changed.connect(changes.append)
+    ctl.check_game()
+    assert not ctl.dormant and ctl.p["header"].isVisible()
+
+    running[0] = False                                   # game closed
+    ctl.check_game()
+    assert ctl.dormant and changes == [True]
+    assert not any(p.isVisible() for p in ctl.p.values()), "boxes should hide while the game is closed"
+    assert not ctl.tick.isActive(), "clock should stop while dormant"
+    press(ctl, "move")                                   # move mode still shows the boxes to place them
+    assert ctl.p["header"].isVisible()
+    press(ctl, "move")
+    assert not ctl.p["header"].isVisible()
+
+    running[0] = True                                    # game started again
+    ctl.check_game()
+    assert not ctl.dormant and changes == [True, False]
+    assert ctl.p["header"].isVisible() and ctl.tick.isActive()
+
+    ctl.s["hide_without_game"] = False                   # switched off: stays visible without the game
+    running[0] = False
+    ctl.settings_changed()
+    assert not ctl.dormant and ctl.p["header"].isVisible()
+
+
+def test_hotkeys_pass_through_while_dormant(monkeypatch):
+    if sys.platform != "win32":
+        pytest.skip("Windows hooks")
+    from overlay import winapi
+    fired, dormant = [], [True]
+    hooks = winapi.Hooks(on_hotkey=fired.append, on_scroll=lambda d: None, hotkeys={0x54: "tips"},
+                         scroll_enabled=lambda: True, active=lambda: not dormant[0])
+    monkeypatch.setattr(winapi, "_down", lambda vk: vk in (winapi.VK_CONTROL, winapi.VK_MENU))
+    kb = winapi.KBDLLHOOKSTRUCT(vkCode=0x54)
+    assert hooks._keyboard(0, winapi.WM_SYSKEYDOWN, ctypes.addressof(kb)) != 1   # not swallowed
+    assert fired == []
+    dormant[0] = False
+    assert hooks._keyboard(0, winapi.WM_SYSKEYDOWN, ctypes.addressof(kb)) == 1
+    assert fired == ["tips"]
+
+
+def test_game_running_lookup_is_safe():
+    if sys.platform != "win32":
+        pytest.skip("Windows")
+    from overlay import winapi
+    assert isinstance(winapi.game_running(), bool)

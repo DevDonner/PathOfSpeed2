@@ -81,6 +81,8 @@ class SettingsWindow(QWidget):
         f = QFormLayout(g)
         f.addRow("Text size %", self._spin(["font_scale"], 60, 250, 5))
         f.addRow("Overall opacity %", self._spin(["opacity"], 20, 100, 5))
+        f.addRow(self._check("Hide while Path of Exile 2 isn't running (wakes up when it starts)",
+                             ["hide_without_game"]))
         col.addWidget(g)
         g = QGroupBox("Clear or skip")
         f = QFormLayout(g)
