@@ -88,7 +88,7 @@ def test_hotkey_hook_fires_every_press(monkeypatch):
     fired = []
     hooks = winapi.Hooks(on_hotkey=fired.append, on_scroll=lambda d: None,
                          hotkeys={0x54: "tips"}, scroll_enabled=lambda: True)
-    held = {winapi.VK_CONTROL: True, winapi.VK_MENU: True}
+    held = {winapi.VK_CONTROL: True, winapi.VK_MENU: True, winapi.VK_LMENU: True}
     monkeypatch.setattr(winapi, "_down", lambda vk: held.get(vk, False))
     kb = winapi.KBDLLHOOKSTRUCT(vkCode=0x54)
     for _ in range(5):
@@ -372,7 +372,7 @@ def test_hotkeys_pass_through_while_dormant(monkeypatch):
     fired, dormant = [], [True]
     hooks = winapi.Hooks(on_hotkey=fired.append, on_scroll=lambda d: None, hotkeys={0x54: "tips"},
                          scroll_enabled=lambda: True, active=lambda: not dormant[0])
-    monkeypatch.setattr(winapi, "_down", lambda vk: vk in (winapi.VK_CONTROL, winapi.VK_MENU))
+    monkeypatch.setattr(winapi, "_down", lambda vk: vk in (winapi.VK_CONTROL, winapi.VK_MENU, winapi.VK_LMENU))
     kb = winapi.KBDLLHOOKSTRUCT(vkCode=0x54)
     assert hooks._keyboard(0, winapi.WM_SYSKEYDOWN, ctypes.addressof(kb)) != 1   # not swallowed
     assert fired == []

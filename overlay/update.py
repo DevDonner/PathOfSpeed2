@@ -40,8 +40,10 @@ def fetch_latest(timeout: float = 5.0) -> tuple[str, str] | None:
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             data = json.load(r)
-        tag = data.get("tag_name")
-        return (tag, data.get("html_url") or RELEASES_PAGE) if tag else None
+        tag, url = data.get("tag_name"), data.get("html_url") or RELEASES_PAGE
+        if not tag or not str(url).startswith("https://github.com/"):
+            return None
+        return tag, url
     except Exception:   # offline, timeout, rate-limited, bad JSON: never bother the player
         return None
 

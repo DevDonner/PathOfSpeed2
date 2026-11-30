@@ -93,8 +93,9 @@ class SettingsWindow(QWidget):
         col.addWidget(g)
         g = QGroupBox("About")
         f = QFormLayout(g)
+        from . import __version__
         about = QLabel(
-            "PathOfSpeed2: unofficial, reads only the game's log file.<br>"
+            f"<b>PathOfSpeed2 v{__version__}</b>: unofficial, reads only the game's log file.<br>"
             "Guide data adapted from the <a href='https://github.com/domistae/poe2-leveling' style='color:#9fd3ff'>"
             "PoE2 Leveling Guide by domistae</a> and the "
             "<a href='https://github.com/Lailloken/Exile-UI' style='color:#9fd3ff'>Exile-UI act tracker by "
@@ -248,10 +249,11 @@ class SettingsWindow(QWidget):
         return b
 
     def show_update(self, tag: str, url: str) -> None:
+        import html
         from . import __version__
         self.update_bar.setText(
-            f"Update available: <b>{tag}</b> (you have v{__version__}). "
-            f"<a href='{url}' style='color:#9fd3ff'>Download it on GitHub ↗</a>")
+            f"Update available: <b>{html.escape(tag)}</b> (you have v{__version__}). "
+            f"<a href='{html.escape(url, quote=True)}' style='color:#9fd3ff'>Download it on GitHub ↗</a>")
         self.update_bar.show()
 
     def open(self) -> None:

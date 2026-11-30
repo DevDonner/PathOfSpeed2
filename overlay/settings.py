@@ -1,9 +1,10 @@
-"""User settings, saved to state/settings.json. Missing keys fall back to DEFAULTS."""
+"""User settings, saved to settings.json in the settings folder (see paths.py). Missing keys fall back to DEFAULTS."""
 
 from __future__ import annotations
 
 import copy
 import json
+import os
 from pathlib import Path
 
 PANELS = ["header", "tips", "history", "level", "popup"]
@@ -29,8 +30,8 @@ DEFAULTS: dict = {
     "font_scale": 100,          # %, global text size (each box has its own % on top)
     "opacity": 100,             # %, whole overlay incl. text
     "boxes": {p: _box(p) for p in PANELS},
-    "hide_without_game": True,
-    "check_updates": True,      # ask GitHub once at startup whether a newer version exists  # hide and go dormant while Path of Exile 2 isn't running
+    "hide_without_game": True,  # hide and go dormant while Path of Exile 2 isn't running
+    "check_updates": True,      # ask GitHub once at startup whether a newer version exists
     "tips_auto_collapse": True,
     "tips_collapse_seconds": 45,
     "tip_kinds": {k: True for k in KINDS},
@@ -42,8 +43,8 @@ DEFAULTS: dict = {
     "gap": 6,
     "grid_show": False,         # draw the grid in move mode
     "grid_size": 40,
-    "grid_snap": "edges",
-    "move_panel_pos": None,     # where the move-mode panel was dragged to       # "edges": box edges to lines, "center": box centre to lines, "off"
+    "grid_snap": "edges",       # "edges": box edges to lines, "center": box centre to lines, "off"
+    "move_panel_pos": None,     # where the move-mode panel was dragged to
     "xp_band_extra": 0,
     "log_path": None,           # Client.txt the player picked, when auto-detect found none
     "history_since": None,      # "YYYY-mm-dd HH:MM:SS": zone history reset point
@@ -95,7 +96,16 @@ class Settings:
         self.path = path
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, json.JSONDecodeError):
+            if not isinstance(raw, dict):
+                raise ValueError("not a settings object")
+        except FileNotFoundError:
+            raw = {}
+        except (ValueError, UnicodeDecodeError):
+            # Unreadable: keep a copy for the player instead of overwriting it with defaults.
+            try:
+                os.replace(path, path.with_name(path.name + ".broken"))
+            except OSError:
+                pass
             raw = {}
         self.data = _merge(DEFAULTS, _migrate(raw))
 
@@ -109,5 +119,8 @@ class Settings:
         return self.data["boxes"][name]
 
     def save(self) -> None:
+        """Write a temp file, then swap it in: a crash mid-save can't leave a half-written file."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.data, indent=1), encoding="utf-8")
+        tmp = self.path.with_name(self.path.name + ".tmp")
+        tmp.write_text(json.dumps(self.data, indent=1), encoding="utf-8")
+        os.replace(tmp, self.path)

@@ -790,9 +790,9 @@ class Controller(QObject):
     def raise_all(self) -> None:
         if sys.platform == "win32":
             from . import winapi
-            for p in self.p.values():
-                if p.isVisible():
-                    winapi.keep_topmost(int(p.winId()))
+            for w in [*self.p.values(), self.move_panel]:      # move panel last: above the boxes
+                if w.isVisible():
+                    winapi.keep_topmost(int(w.winId()))
 
 
 def tray_icon() -> QIcon:
@@ -816,6 +816,29 @@ def show_error(text: str) -> None:
     if QApplication.instance():                # the exe has no console: show it
         from PySide6.QtWidgets import QMessageBox
         QMessageBox.warning(None, "PathOfSpeed2", text)
+
+
+def install_crash_log(state_dir: Path) -> None:
+    """Unexpected errors go to crash.log in the settings folder, and the player is told once.
+    The exe has no console, so without this an error would vanish silently."""
+    import traceback
+    told = []
+
+    def hook(kind, value, tb) -> None:
+        text = "".join(traceback.format_exception(kind, value, tb))
+        try:
+            state_dir.mkdir(parents=True, exist_ok=True)
+            with open(state_dir / "crash.log", "a", encoding="utf-8") as f:
+                from . import __version__
+                f.write(f"--- {datetime.now():%Y-%m-%d %H:%M:%S} PathOfSpeed2 v{__version__}\n{text}\n")
+        except OSError:
+            pass
+        if not told:
+            told.append(1)
+            show_error("PathOfSpeed2 hit an unexpected error. It will keep running if it can.\n\n"
+                       f"{kind.__name__}: {value}\n\nDetails were saved to:\n{state_dir / 'crash.log'}\n"
+                       "Please attach that file if you report the problem on GitHub.")
+    sys.excepthook = hook
 
 
 def resolve_log(cli: Path | None, settings: Settings, ask: bool = True) -> Path | None:
@@ -860,7 +883,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--demo", choices=["move", "popup", "settings"], help="testing: start in this mode")
     args = ap.parse_args(argv)
 
-    app = QApplication(sys.argv[:1])
+    app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setQuitOnLastWindowClosed(False)       # closing Settings must not quit
     app.setWindowIcon(tray_icon())
     if sys.platform == "win32" and not args.screenshot:
@@ -869,11 +892,19 @@ def main(argv: list[str] | None = None) -> int:
         if app._instance is None:
             show_error("PathOfSpeed2 is already running. Look for the gold Q icon in the system tray.")
             return 0
+    if not args.screenshot:
+        install_crash_log(STATE_DIR)
     settings = Settings(args.settings)
     log = resolve_log(args.log, settings, ask=not args.screenshot)
     if log is None:
         return 1
-    guide, state = Guide(), GameState()
+    try:
+        guide = Guide()
+    except Exception as e:                       # most likely a typo in a tips file the player edited
+        show_error(f"PathOfSpeed2 couldn't read its guide data (data folder):\n\n{e}\n\n"
+                   "If you edited a tips file, check that change, or run tools/validate_guide.py.")
+        return 1
+    state = GameState()
     seen = SeenStore(STATE_DIR / "popups_seen.json")
     ctl = Controller(guide, state, seen, settings)
 

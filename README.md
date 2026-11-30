@@ -58,6 +58,9 @@ Prefer no installer? Download `PathOfSpeed2-v…-windows.zip`, unzip it anywhere
 writes nothing anywhere else, registry included. To update, unzip the new version and copy your old
 `state` folder into it. To uninstall, delete the folder.
 
+Switching from the ZIP to the installer? Copy the files from the ZIP's `state` folder into
+`%APPDATA%\PathOfSpeed2` (paste that into the Explorer address bar) to keep your settings.
+
 ### With Python (run.bat or a terminal)
 
 You need [Python 3.10 or newer](https://www.python.org/downloads/); tick "Add python.exe to PATH" when installing.
@@ -105,6 +108,8 @@ turn this off in *Settings > General*.
 | Ctrl+Alt+T | Show or hide the current zone's tips |
 | Ctrl+Alt+O | Hide or show the whole overlay |
 | Ctrl+Alt+Q | Quit |
+
+Use the **left** Alt key for these. AltGr (right Alt on many European keyboards) types characters such as `@`, so it never triggers a hotkey.
 
 The overlay is click-through: your mouse goes straight to the game except in move mode.
 
@@ -185,6 +190,7 @@ python tools/validate_guide.py
 | "Couldn't find Client.txt" | Pick the file when asked, or use `--log` / `POE2_LOG` (see [Finding the game's log](#finding-the-games-log)) |
 | "Windows protected your PC" | The setup and exe aren't code-signed. Click **More info**, then **Run anyway** |
 | Level shows `?` | Normal after a relog; it clears at your next level-up |
+| An error message, or it closed by itself | Details are in `crash.log` in your settings folder (`%APPDATA%\PathOfSpeed2`, or `state` for the ZIP). Please attach it to a [GitHub issue](https://github.com/DevDonner/PathOfSpeed2/issues) |
 | Boxes off-screen after a monitor change | *Settings > Layout > Snap all back together* |
 
 ## Privacy

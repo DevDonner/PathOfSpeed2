@@ -30,14 +30,14 @@ def test_fetch_latest_sends_only_version(monkeypatch):
 
     def fake_urlopen(req, timeout):
         seen["url"], seen["headers"], seen["timeout"] = req.full_url, dict(req.header_items()), timeout
-        return FakeResponse(json.dumps({"tag_name": "v9.9.9", "html_url": "https://example.test/r"}).encode())
+        return FakeResponse(json.dumps({"tag_name": "v9.9.9", "html_url": "https://github.com/DevDonner/PathOfSpeed2/releases/tag/v9.9.9"}).encode())
 
     monkeypatch.setattr(update.urllib.request, "urlopen", fake_urlopen)
-    assert update.fetch_latest() == ("v9.9.9", "https://example.test/r")
+    assert update.fetch_latest() == ("v9.9.9", "https://github.com/DevDonner/PathOfSpeed2/releases/tag/v9.9.9")
     assert seen["url"] == update.LATEST_API and seen["timeout"] == 5.0
     assert seen["headers"]["User-agent"] == f"PathOfSpeed2/{update.__version__}"
     assert set(seen["headers"]) == {"User-agent", "Accept"}            # nothing else about the player
-    assert update.check() == ("v9.9.9", "https://example.test/r")
+    assert update.check() == ("v9.9.9", "https://github.com/DevDonner/PathOfSpeed2/releases/tag/v9.9.9")
 
 
 def test_fetch_failures_are_silent(monkeypatch):

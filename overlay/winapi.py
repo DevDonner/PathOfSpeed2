@@ -39,10 +39,13 @@ kernel32.GetModuleHandleW.restype = wintypes.HMODULE
 WH_KEYBOARD_LL, WH_MOUSE_LL = 13, 14
 WM_KEYDOWN, WM_SYSKEYDOWN, WM_MOUSEWHEEL = 0x0100, 0x0104, 0x020A
 VK_CONTROL, VK_MENU = 0x11, 0x12
+VK_LMENU, VK_RMENU, VK_RCONTROL = 0xA4, 0xA5, 0xA1
 HWND_TOPMOST = wintypes.HWND(-1)
 SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE = 0x1, 0x2, 0x10
 
 GAME_TITLE = "Path of Exile 2"
+GAME_CLASS = "POEWindowClass"     # the game's window class: an Explorer window on a folder
+                                  # called "Path of Exile 2" has the same title, not this class
 
 
 class KBDLLHOOKSTRUCT(ctypes.Structure):
@@ -59,10 +62,28 @@ def _down(vk: int) -> bool:
     return bool(user32.GetAsyncKeyState(vk) & 0x8000)
 
 
+def is_hotkey_combo(ctrl: bool, left_alt: bool, right_alt: bool, right_ctrl: bool) -> bool:
+    """Ctrl+Alt, but not AltGr. Windows reports AltGr as Left Ctrl + Right Alt, and on many
+    layouts AltGr+letter types a character (German AltGr+Q = @, Polish AltGr+S = ś), so
+    Right Alt only counts together with Right Ctrl."""
+    if not ctrl:
+        return False
+    return left_alt or (right_alt and right_ctrl)
+
+
 def foreground_title() -> str:
     hwnd = user32.GetForegroundWindow()
     buf = ctypes.create_unicode_buffer(256)
     user32.GetWindowTextW(hwnd, buf, 256)
+    return buf.value
+
+
+user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+
+
+def window_class(hwnd) -> str:
+    buf = ctypes.create_unicode_buffer(256)
+    user32.GetClassNameW(hwnd, buf, 256)
     return buf.value
 
 
@@ -90,11 +111,12 @@ kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
 
 def game_running() -> bool:
     """True while a Path of Exile 2 window exists (also when minimised). A read-only lookup."""
-    return bool(user32.FindWindowW(None, GAME_TITLE))
+    return bool(user32.FindWindowW(GAME_CLASS, GAME_TITLE))
 
 
 def game_focused() -> bool:
-    return foreground_title() == GAME_TITLE
+    hwnd = user32.GetForegroundWindow()
+    return bool(hwnd) and foreground_title() == GAME_TITLE and window_class(hwnd) == GAME_CLASS
 
 
 def keep_topmost(hwnd: int) -> None:
@@ -135,7 +157,8 @@ class Hooks:
         if code == 0 and wparam in (WM_KEYDOWN, WM_SYSKEYDOWN):
             kb = ctypes.cast(lparam, ctypes.POINTER(KBDLLHOOKSTRUCT)).contents
             name = self.hotkeys.get(kb.vkCode)
-            if name and _down(VK_CONTROL) and _down(VK_MENU) and self.active():
+            if name and is_hotkey_combo(_down(VK_CONTROL), _down(VK_LMENU), _down(VK_RMENU),
+                                        _down(VK_RCONTROL)) and self.active():
                 try:
                     self.on_hotkey(name)
                 except Exception as e:  # never let an exception escape a hook

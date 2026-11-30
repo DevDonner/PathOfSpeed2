@@ -18,12 +18,21 @@
 #ifndef OutputDir
   #define OutputDir "..\dist"
 #endif
+; /DTestBuild: a separate app (own ID, uninstall entry and shortcut names) for testing
+; install/upgrade without touching a real PathOfSpeed2 install.
+#ifdef TestBuild
+  #define AppGuid "{{0D5E7C21-9B3A-4F1E-8C6D-2A7B9E4F1C30}"
+  #define AppTitle "PathOfSpeed2 TEST"
+#else
+  #define AppGuid "{{6B0E8F3A-2C1D-4E7B-9A55-3F1C2D8E9B41}"
+  #define AppTitle "PathOfSpeed2"
+#endif
 
 [Setup]
-AppId={{6B0E8F3A-2C1D-4E7B-9A55-3F1C2D8E9B41}
-AppName=PathOfSpeed2
+AppId={#AppGuid}
+AppName={#AppTitle}
 AppVersion={#AppVersion}
-AppVerName=PathOfSpeed2 {#AppVersion}
+AppVerName={#AppTitle} {#AppVersion}
 AppPublisher=DevDonner
 AppPublisherURL=https://github.com/DevDonner/PathOfSpeed2
 AppSupportURL=https://github.com/DevDonner/PathOfSpeed2/issues
@@ -31,7 +40,7 @@ AppUpdatesURL=https://github.com/DevDonner/PathOfSpeed2/releases
 DefaultDirName={autopf}\PathOfSpeed2
 DisableDirPage=no
 UsePreviousAppDir=yes
-DefaultGroupName=PathOfSpeed2
+DefaultGroupName={#AppTitle}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog commandline
@@ -39,12 +48,16 @@ AppMutex=PathOfSpeed2_SingleInstance
 CloseApplications=yes
 SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\PathOfSpeed2.exe
-UninstallDisplayName=PathOfSpeed2
+UninstallDisplayName={#AppTitle}
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
 OutputDir={#OutputDir}
+#ifdef TestBuild
+OutputBaseFilename=PathOfSpeed2-v{#AppVersion}-Setup-TEST
+#else
 OutputBaseFilename=PathOfSpeed2-v{#AppVersion}-Setup
+#endif
 VersionInfoVersion={#AppVersion}
 VersionInfoDescription=PathOfSpeed2 Setup
 LicenseFile=..\LICENSE
@@ -57,8 +70,8 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "state,state\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\PathOfSpeed2"; Filename: "{app}\PathOfSpeed2.exe"
-Name: "{autodesktop}\PathOfSpeed2"; Filename: "{app}\PathOfSpeed2.exe"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppTitle}"; Filename: "{app}\PathOfSpeed2.exe"
+Name: "{autodesktop}\{#AppTitle}"; Filename: "{app}\PathOfSpeed2.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\PathOfSpeed2.exe"; Description: "Start PathOfSpeed2 now"; Flags: nowait postinstall skipifsilent
