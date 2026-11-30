@@ -227,6 +227,7 @@ class Controller(QObject):
     hotkey = Signal(str)
     scrolled = Signal(int)
     dormant_changed = Signal(bool)
+    update_found = Signal(str, str)    # tag, release URL; emitted from the update-check thread
 
     def __init__(self, guide: Guide, state: GameState, seen: SeenStore, settings: Settings) -> None:
         super().__init__()
@@ -277,6 +278,8 @@ class Controller(QObject):
         self.popup_timer = QTimer(self, singleShot=True, timeout=self.hide_popup)
 
         self.settings_window: SettingsWindow | None = None
+        self.update_info: tuple[str, str] | None = None
+        self.update_found.connect(self.on_update_found, Qt.ConnectionType.QueuedConnection)
         self.grid = GridOverlay(self)
         self.tick = QTimer(self, timeout=self.refresh_clock)
         self.tick.start(500)
@@ -358,8 +361,29 @@ class Controller(QObject):
                 "dock": self.dock_all,
                 "reset_popups": self.reset_popups,
                 "reset_history": self.reset_history,
-            })
+            }, update=self.update_info)
         self.settings_window.open()
+
+    def on_update_found(self, tag: str, url: str) -> None:
+        self.update_info = (tag, url)
+        if self.settings_window is not None:
+            self.settings_window.show_update(tag, url)
+        if getattr(self, "_tray", None) is not None:
+            self._tray.setToolTip(f"PathOfSpeed2 - {tag} is available (see Settings)")
+
+    def start_update_check(self, check=None) -> None:
+        """Ask GitHub once, in the background, if the player allows it."""
+        if not self.s["check_updates"]:
+            return
+        import threading
+        from . import update
+        check = check or update.check
+
+        def run() -> None:
+            found = check()
+            if found:
+                self.update_found.emit(*found)
+        threading.Thread(target=run, name="update-check", daemon=True).start()
 
     def reset_history(self) -> None:
         now = datetime.now().replace(microsecond=0)
@@ -887,6 +911,9 @@ def main(argv: list[str] | None = None) -> int:
         ctl.dormant_changed.connect(on_dormant)
         ctl.check_game()                                    # start hidden if the game isn't open yet
         ctl.watch.start(2000)
+
+    if not args.screenshot:
+        ctl.start_update_check()
 
     ctl.update_visibility()
     if args.demo == "move":

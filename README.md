@@ -173,8 +173,15 @@ python tools/validate_guide.py
 
 ## Privacy
 
-Everything stays on your PC. PathOfSpeed2 makes no network connections. It reads `Client.txt`
-and writes only its own settings and the list of popups you've seen, in `state/`.
+Everything stays on your PC. PathOfSpeed2 reads `Client.txt` and writes only its own settings
+and the list of popups you've seen, in `state/`.
+
+It makes one network request: at startup it asks GitHub's public API for the latest release
+(`api.github.com/repos/DevDonner/PathOfSpeed2/releases/latest`). That request carries nothing
+about you, only `PathOfSpeed2/<version>` as its User-Agent. If a newer version exists, a small bar
+appears at the bottom of *Settings > General* with a download link. It never downloads or installs
+anything by itself. To turn the check off, untick *Settings > General > Check GitHub for a newer
+version at startup*.
 
 ## For developers
 

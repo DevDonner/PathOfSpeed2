@@ -377,3 +377,42 @@ def test_game_running_lookup_is_safe():
         pytest.skip("Windows")
     from overlay import winapi
     assert isinstance(winapi.game_running(), bool)
+
+
+# --- update bar ----------------------------------------------------------------------
+
+def _wait(cond, ms=3000):
+    import time
+    end = time.monotonic() + ms / 1000
+    while not cond() and time.monotonic() < end:
+        app.processEvents()
+        time.sleep(0.01)
+    return cond()
+
+
+def test_update_bar_shows_when_newer(ctl):
+    ctl.start_update_check(check=lambda: ("v9.0.0", "https://example.test/release"))
+    assert _wait(lambda: ctl.update_info is not None)
+    ctl.open_settings()
+    bar = ctl.settings_window.update_bar
+    assert not bar.isHidden() and "v9.0.0" in bar.text() and "https://example.test/release" in bar.text()
+    assert ctl.settings_window.tabs.currentIndex() == 0          # it's on the main (General) tab
+    ctl.settings_window.close()
+
+
+def test_update_bar_appears_in_open_settings(ctl):
+    ctl.open_settings()
+    assert ctl.settings_window.update_bar.isHidden()           # up to date: no bar
+    ctl.on_update_found("v9.0.0", "https://example.test/release")
+    assert not ctl.settings_window.update_bar.isHidden()
+    ctl.settings_window.close()
+
+
+def test_update_check_respects_setting(ctl):
+    calls = []
+    ctl.s["check_updates"] = False
+    ctl.start_update_check(check=lambda: calls.append(1))
+    assert not _wait(lambda: bool(calls), ms=300)
+    ctl.s["check_updates"] = True
+    ctl.start_update_check(check=lambda: calls.append(1))       # up to date -> None
+    assert _wait(lambda: bool(calls)) and ctl.update_info is None

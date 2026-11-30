@@ -52,7 +52,7 @@ def hint(text: str) -> QLabel:
 
 class SettingsWindow(QWidget):
     def __init__(self, settings: Settings, on_change: Callable[[], None],
-                 actions: dict[str, Callable[[], None]]) -> None:
+                 actions: dict[str, Callable[[], None]], update: tuple[str, str] | None = None) -> None:
         super().__init__(None, Qt.WindowType.Window | Qt.WindowType.WindowStaysOnTopHint)
         self.s, self.on_change = settings, on_change
         self.setWindowTitle("PathOfSpeed2 - Settings")
@@ -60,6 +60,8 @@ class SettingsWindow(QWidget):
 
         tabs = QTabWidget()
         tabs.addTab(self._general(actions), "General")
+        if update:
+            self.show_update(*update)
         short = {"header": "Timer", "tips": "Tips", "history": "History", "level": "Clear/Skip", "popup": "Popups"}
         for p in PANELS:
             tabs.addTab(self._box_tab(p, actions), short[p])
@@ -101,8 +103,16 @@ class SettingsWindow(QWidget):
         about.setOpenExternalLinks(True)
         about.setStyleSheet("color: #8a8a8a;")
         f.addRow(about)
+        f.addRow(self._check("Check GitHub for a newer version at startup", ["check_updates"]))
         col.addWidget(g)
         col.addStretch(1)
+        self.update_bar = QLabel()
+        self.update_bar.setWordWrap(True)
+        self.update_bar.setOpenExternalLinks(True)
+        self.update_bar.setStyleSheet("background: rgba(224, 176, 80, 0.15); color: #ffd36b; "
+                                      "border: 1px solid #e0b050; border-radius: 4px; padding: 6px 10px;")
+        self.update_bar.hide()
+        col.addWidget(self.update_bar)
         return w
 
     def _box_tab(self, name: str, actions) -> QWidget:
@@ -236,6 +246,13 @@ class SettingsWindow(QWidget):
         paint()
         b.clicked.connect(pick)
         return b
+
+    def show_update(self, tag: str, url: str) -> None:
+        from . import __version__
+        self.update_bar.setText(
+            f"Update available: <b>{tag}</b> (you have v{__version__}). "
+            f"<a href='{url}' style='color:#9fd3ff'>Download it on GitHub ↗</a>")
+        self.update_bar.show()
 
     def open(self) -> None:
         self.show()
