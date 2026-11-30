@@ -118,6 +118,8 @@ Tips live in `data/guide/act1.yaml` to `act4.yaml` (164 tips across 47 zones) an
 | `(yours)` | a tip you added yourself |
 
 How the data was checked: [`research/VERIFICATION.md`](research/VERIFICATION.md).
+The ZIP download leaves out the raw copies of the guide pages the tips were checked against.
+To get them, `git clone` the repository; they're in `research/sources/domistae/`.
 
 ### Add your own tips
 

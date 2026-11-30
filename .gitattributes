@@ -1,0 +1,4 @@
+# Left out of "Download ZIP" and release archives (git archive); still in `git clone`.
+# The raw guide pages the tips were checked against: dev/research use only.
+research/sources/domistae/*.html export-ignore
+research/sources/domistae/*.txt  export-ignore

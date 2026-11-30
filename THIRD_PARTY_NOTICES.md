@@ -12,7 +12,8 @@ that license requires. Neither author is affiliated with or endorses PathOfSpeed
 - Used for: the campaign step lists, rewards and speedrun tips that the zone tips in
   `data/guide/act1-4.yaml` were adapted from (tips marked with source `D`), and the
   level checkpoints in `data/popups.yaml`. A copy of the guide pages used is kept in
-  `research/sources/domistae/`.
+  `research/sources/domistae/` in the git repository; the ZIP download includes only that
+  folder's LICENSE and README, not the pages.
 
 ```
 MIT License
