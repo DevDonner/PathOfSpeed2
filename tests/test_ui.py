@@ -230,3 +230,50 @@ def test_settings_grid_mode_dropdown(ctl):
     w.grid_mode.setCurrentIndex(2)
     assert ctl.s["grid_snap"] == "off"
     w.close()
+
+
+# --- popup placement ---------------------------------------------------------------
+
+def test_default_layout_popup_bottom_left_under_tips(ctl):
+    hp, tp, pp, hi = (ctl.p[n] for n in ("header", "tips", "popup", "history"))
+    gap = ctl.s["gap"]
+    assert tp.x() == hp.x() and tp.y() == hp.y() + hp.height() + gap        # tips under timer
+    assert pp.x() == tp.x() and pp.y() == tp.y() + tp.height() + gap        # popup under tips
+    assert hi.x() > hp.x() and hi.y() == hp.y()                             # history to the right
+
+
+def test_hidden_popup_follows_tips(ctl):
+    tp, pp = ctl.p["tips"], ctl.p["popup"]
+    assert not pp.isVisible()
+    for _ in range(3):
+        press(ctl, "tips")
+        assert pp.y() == tp.y() + tp.height() + ctl.s["gap"], "popup would appear on top of the tips"
+
+
+def test_popup_grows_downward(ctl):
+    pp = ctl.p["popup"]
+    top = pp.y()
+    ctl.show_popup("Level 28: do the Trial of the Sekhemas for your 1st Ascendancy.")
+    ctl.show_popup("A second message that makes the popup taller than one line of text.")
+    app.processEvents()
+    assert pp.isVisible() and pp.y() == top and pp.height() > 40
+    ctl.hide_popup()
+    assert not pp.isVisible()
+
+
+def test_old_layout_moves_popup_under_tips_keeps_other_boxes(tmp_path, monkeypatch):
+    monkeypatch.setattr(Controller, "_on_screen", lambda self, pos: True)   # headless screen is 800x600
+    f = tmp_path / "settings.json"
+    f.write_text('{"anchor": [1502, 17], "positions": {"header": [1502, 0], "tips": [0, 3], '
+                 '"history": [1908, 0], "level": [1632, 72], "popup": [989, 53]}}', encoding="utf-8")
+    s = Settings(f)
+    assert "popup" not in s["positions"] and s["layout_version"] == 2
+    c = Controller(Guide(), GameState(), SeenStore(tmp_path / "seen.json"), s)
+    try:
+        assert (c.p["header"].x(), c.p["header"].y()) == (1502, 0)              # player's own spots kept
+        assert (c.p["tips"].x(), c.p["tips"].y()) == (0, 3)
+        tp = c.p["tips"]
+        assert (c.p["popup"].x(), c.p["popup"].y()) == (0, 3 + tp.height() + c.s["gap"])
+    finally:
+        for p in c.p.values():
+            p.close()

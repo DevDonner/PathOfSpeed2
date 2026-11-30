@@ -114,9 +114,9 @@ def rect_of(w: QWidget) -> layout.Rect:
 class Panel(QWidget):
     """One frameless, click-through, always-on-top box. Sizes itself to its content."""
 
-    def __init__(self, ctl: "Controller", name: str, grow_up: bool = False) -> None:
+    def __init__(self, ctl: "Controller", name: str) -> None:
         super().__init__()
-        self.ctl, self.name, self.grow_up = ctl, name, grow_up
+        self.ctl, self.name = ctl, name
         self.setWindowTitle(f"PathOfSpeed2 - {PANEL_TITLES[name]}")
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
@@ -175,8 +175,6 @@ class Panel(QWidget):
             return
         old = rect_of(self)
         self.setFixedSize(w, h)
-        if self.grow_up:
-            self.move(self.x(), old[1] + old[3] - h)
         self.ctl.panel_resized(self, old, rect_of(self))
 
     # dragging in move mode
@@ -270,8 +268,8 @@ class Controller(QObject):
         self.verdict_label = lv.label(rich=True, wrap=True)
         lv.body.addWidget(self.lvl_label)
         lv.body.addWidget(self.verdict_label)
-        # popup (grows upward so it never covers the panel under it)
-        pp = self.p["popup"] = Panel(self, "popup", grow_up=True)
+        # popup: sits under the tips by default and grows downward
+        pp = self.p["popup"] = Panel(self, "popup")
         self.popup_label = pp.label(rich=True, wrap=True)
         pp.body.addWidget(self.popup_label)
         self.popup_timer = QTimer(self, singleShot=True, timeout=self.hide_popup)
@@ -390,31 +388,41 @@ class Controller(QObject):
     def visible_rects(self, exclude: set[str] = frozenset()) -> dict[str, layout.Rect]:
         return {n: rect_of(p) for n, p in self.p.items() if n not in exclude and self.wanted(n)}
 
+    def placed_rects(self, exclude: set[str] = frozenset()) -> dict[str, layout.Rect]:
+        """Every enabled box, including the popup while it's hidden waiting for a message:
+        it must still follow the tips box so it never appears on top of it."""
+        return {n: rect_of(p) for n, p in self.p.items()
+                if n not in exclude and not self.hidden and self.s.box(n)["show"]}
+
     def screen_rect(self, pt: QPoint) -> layout.Rect:
         scr = QGuiApplication.screenAt(pt) or QGuiApplication.primaryScreen()
         g = scr.geometry()
         return g.x(), g.y(), g.width(), g.height()
 
+    def default_anchor(self) -> tuple[int, int]:
+        if self.s["anchor"]:
+            return tuple(self.s["anchor"])
+        geo = QGuiApplication.primaryScreen().availableGeometry()
+        return geo.left() + 20, geo.top() + int(geo.height() * 0.22)
+
+    def popup_spot(self) -> tuple[int, int]:
+        """Default popup place: bottom left, joined under the tips box."""
+        tp = self.p["tips"]
+        return tp.x(), tp.y() + tp.height() + self.s["gap"]
+
     def dock_all(self) -> None:
-        """Default layout: timer + tips in one column, history + clear/skip beside it,
-        popup above the timer."""
-        anchor = self.s["anchor"]
-        if anchor:
-            x, y = anchor
-        else:
-            geo = QGuiApplication.primaryScreen().availableGeometry()
-            x, y = geo.left() + 20, geo.top() + int(geo.height() * 0.22)
+        """Default layout. Left column: timer, tips, popup. Right column: history, clear/skip."""
+        x, y = self.default_anchor()
         gap, w = self.s["gap"], {n: self.s.box(n)["width"] for n in PANELS}
         for p in self.p.values():
             p.fit()
         self._settling = True
         hp, tp, hi, lv, pp = (self.p[n] for n in ("header", "tips", "history", "level", "popup"))
-        pp.move(x, y)
-        y0 = y + pp.height() + gap
-        hp.move(x, y0)
-        tp.move(x, y0 + hp.height() + gap)
-        hi.move(x + w["header"] + gap, y0)
-        lv.move(x + w["header"] + gap, y0 + hi.height() + gap)
+        hp.move(x, y)
+        tp.move(x, y + hp.height() + gap)
+        pp.move(*self.popup_spot())
+        hi.move(x + w["header"] + gap, y)
+        lv.move(x + w["header"] + gap, y + hi.height() + gap)
         self._settling = False
         self.save_positions()
 
@@ -422,29 +430,31 @@ class Controller(QObject):
         pos = self.s["positions"]
         for p in self.p.values():
             p.fit()
-        if not all(n in pos for n in PANELS) or not self._on_screen(pos):
+        main = [n for n in PANELS if n != "popup"]
+        if not all(n in pos for n in main) or not self._on_screen({n: pos[n] for n in main}):
             self.dock_all()
             return
         self._settling = True
-        for n, p in self.p.items():
-            x, y = pos[n]
-            p.move(x, y - p.height() if p.grow_up else y)
+        for n in main:
+            self.p[n].move(*pos[n])
+        # the popup is placed after the tips, so a missing popup position (new, or from an
+        # older version where it sat above the timer) lands joined under the tips box
+        self.p["popup"].move(*(pos["popup"] if "popup" in pos else self.popup_spot()))
         self._settling = False
 
     def _on_screen(self, pos: dict) -> bool:
-        return all(QGuiApplication.screenAt(QPoint(x + 20, y + 5)) or QGuiApplication.screenAt(QPoint(x + 20, y - 5))
-                   for x, y in pos.values())
+        return all(QGuiApplication.screenAt(QPoint(x + 20, y + 5)) for x, y in pos.values())
 
     def save_positions(self) -> None:
-        self.s["positions"] = {n: [p.x(), p.y() + p.height() if p.grow_up else p.y()] for n, p in self.p.items()}
+        self.s["positions"] = {n: [p.x(), p.y()] for n, p in self.p.items()}
         hp = self.p["header"]
-        self.s["anchor"] = [hp.x(), self.p["popup"].y()]
+        self.s["anchor"] = [hp.x(), hp.y()]
         self.s.save()
 
     def panel_resized(self, panel: Panel, old: layout.Rect, new: layout.Rect) -> None:
         if self._settling or not panel.isVisible() or self._drag:
             return
-        others = self.visible_rects(exclude={panel.name})
+        others = self.placed_rects(exclude={panel.name})
         for name, (x, y) in layout.push(panel.name, old, new, others, self.s["gap"]).items():
             self.p[name].move(x, y)
 

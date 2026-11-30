@@ -44,7 +44,8 @@ DEFAULTS: dict = {
     "xp_band_extra": 0,
     "history_since": None,      # "YYYY-mm-dd HH:MM:SS": zone history reset point
     "anchor": None,             # [x, y] of the default layout
-    "positions": {},            # panel -> [x, y]  (popup: [x, bottom], it grows upward)
+    "positions": {},            # panel -> [x, y] top-left
+    "layout_version": 2,        # 2: popup under the tips, grows downward
 }
 
 
@@ -73,6 +74,13 @@ def _migrate(raw: dict) -> dict:
         for n in PANELS:
             if n != "popup":
                 boxes.setdefault(n, {}).setdefault("bg_alpha", a)
+    if raw.get("layout_version", 1) < 2:
+        # v1 kept the popup above the timer, stored by its bottom edge. Drop it so the
+        # popup lands under the tips box; other boxes keep their places.
+        raw.get("positions", {}).pop("popup", None)
+        if raw.get("anchor") and "header" in raw.get("positions", {}):
+            raw["anchor"] = raw["positions"]["header"]
+        raw["layout_version"] = 2
     if raw.get("tips_collapse_seconds") == 0:                 # 0 used to mean "never"
         raw["tips_auto_collapse"], raw["tips_collapse_seconds"] = False, 45
     return raw
